@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#crittertrail:hamster_habitat",
+  "spawners": {
+    "type": "crittertrail:hamster",
+    "weight": 9,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

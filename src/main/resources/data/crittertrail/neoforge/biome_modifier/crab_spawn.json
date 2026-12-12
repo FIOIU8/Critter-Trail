@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#crittertrail:crab_habitat",
+  "spawners": {
+    "type": "crittertrail:crab",
+    "weight": 8,
+    "minCount": 2,
+    "maxCount": 3
+  }
+}

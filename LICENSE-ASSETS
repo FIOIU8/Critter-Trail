@@ -1,0 +1,60 @@
+Critter Trail Asset License 1.0
+License identifier: LicenseRef-Critter-Trail-Assets
+Attribution name: FIOIU8
+Original project: https://github.com/FIOIU8/Critter-Trail
+
+1. Covered assets
+
+This license covers only original Critter Trail art that its rights holders
+are entitled to license, in the following source files and generated copies:
+
+  - tools/art-data.mjs (authored pet geometry, palettes and pixel art)
+  - src/main/java/io/github/crittertrail/client/PetMeshes.java (generated meshes)
+  - src/main/resources/assets/crittertrail/textures/** (original textures/icons)
+  - src/main/resources/crittertrail.png (project logo artwork)
+
+It does not cover the project's separately licensed code, including the art
+pipeline in tools/art.mjs, or third-party material, such as Minecraft's original
+textures and sounds referenced by the mod. Documentation screenshots are not
+licensed by this file. No trademark rights are granted, and no use may imply
+that a downstream mod or distribution is official or endorsed.
+
+2. Permissions and attribution
+
+Anyone may copy, use, modify, and redistribute the covered assets, as-is or
+modified, including inside their own mods, resource packs or modpacks, provided
+that the use and distribution comply with Section 3. No separate permission is
+required for those uses. When redistributing the assets, include this license,
+credit the attribution name above, provide the original project URL if supplied
+with the assets, and indicate whether you changed them. Do not use a downstream
+license to remove or waive these conditions for the covered assets.
+
+3. Noncommercial use and unconditional donations
+
+The assets and versions that contain them must not be sold, licensed for a
+fee, used in a paid product or service, or otherwise commercially exploited.
+This includes paid downloads, paid early access, subscription or membership
+requirements, charging for access or use, and advertising or sponsorship
+revenue tied to the assets or the version that includes them. These restrictions
+also apply if the payment is collected by a third party on your behalf.
+
+A truly voluntary donation link is allowed, provided donating is not required
+and gives the donor no additional access, functionality, content, service or
+other benefit tied to the project. Donors and non-donors must have the same
+features and content available at the same time and on the same terms. In
+particular, calling a payment a donation does not permit donor-only features,
+skins, items, downloads, earlier access, server access or other privileges.
+A simple thank-you without added rights, access or benefits is not a reward.
+
+4. Other terms
+
+Rights not expressly granted are reserved. The assets are provided as-is,
+without warranty, to the extent permitted by applicable law. This custom
+license is not a Creative Commons license and does not limit rights that
+applicable law grants independently of this license.
+
+中文摘要（条款以以上英文正文为准）：允许任何人在保留本许可、署名并注明有无修改
+的前提下，免费把原版或改作的资产再分发到自己的模组、资源包或整合包。不得把这些
+资产或含有它们的版本用于收费或商业化。可以提供真正自愿且无回报的打赏链接；打赏
+与不打赏的人必须在同一时间、以同等条件获得相同功能与内容。即便叫作「自愿打赏」，
+也不能据此解锁功能、皮肤、道具、抢先体验、下载、服务器访问或其他权益。

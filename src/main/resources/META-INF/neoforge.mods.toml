@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="Code: Apache-2.0; original art: LicenseRef-Critter-Trail-Assets (META-INF/LICENSE-ASSETS)"
+
+[[mods]]
+modId="crittertrail"
+version="${mod_version}"
+displayName="Critter Trail"
+displayURL="https://github.com/FIOIU8/Critter-Trail"
+authors="FIOIU8"
+logoFile="crittertrail.png"
+description='''
+Raise crabs, deer, hamsters, color-changing chameleons, and venomous snakes. Each pet has its own food and toys.
+'''
+
+[[dependencies.crittertrail]]
+modId="neoforge"
+type="required"
+versionRange="${neoforge_range}"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.crittertrail]]
+modId="minecraft"
+type="required"
+versionRange="[${minecraft_target}]"
+ordering="NONE"
+side="BOTH"

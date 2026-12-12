@@ -1,0 +1,8 @@
+.gradle/
+.idea/
+.openidea/
+.vscode/
+build/
+run/
+.mdk-reference/
+*.iml

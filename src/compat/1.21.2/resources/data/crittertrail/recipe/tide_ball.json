@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "result": {
+    "id": "crittertrail:tide_ball",
+    "count": 1
+  },
+  "ingredients": [
+    "minecraft:slime_ball",
+    "minecraft:prismarine_shard",
+    "minecraft:string"
+  ]
+}

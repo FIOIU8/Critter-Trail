@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "result": {
+    "id": "crittertrail:willow_ring",
+    "count": 1
+  },
+  "ingredients": [
+    "minecraft:stick",
+    "minecraft:stick",
+    "minecraft:string",
+    "minecraft:vine"
+  ]
+}

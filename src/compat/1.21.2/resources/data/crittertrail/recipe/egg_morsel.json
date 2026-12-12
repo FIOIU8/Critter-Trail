@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "result": {
+    "id": "crittertrail:egg_morsel",
+    "count": 4
+  },
+  "ingredients": [
+    "minecraft:egg",
+    "minecraft:wheat_seeds"
+  ]
+}

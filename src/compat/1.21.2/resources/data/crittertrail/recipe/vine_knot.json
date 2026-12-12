@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "result": {
+    "id": "crittertrail:vine_knot",
+    "count": 1
+  },
+  "ingredients": [
+    "minecraft:vine",
+    "minecraft:bamboo",
+    "minecraft:string"
+  ]
+}

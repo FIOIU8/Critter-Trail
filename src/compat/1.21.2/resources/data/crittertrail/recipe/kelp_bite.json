@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "result": {
+    "id": "crittertrail:kelp_bite",
+    "count": 4
+  },
+  "ingredients": [
+    "minecraft:dried_kelp",
+    "minecraft:wheat_seeds"
+  ]
+}

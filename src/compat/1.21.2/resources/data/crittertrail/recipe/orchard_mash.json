@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "result": {
+    "id": "crittertrail:orchard_mash",
+    "count": 1
+  },
+  "ingredients": [
+    "minecraft:bowl",
+    "minecraft:apple",
+    "minecraft:sweet_berries",
+    "minecraft:wheat"
+  ]
+}

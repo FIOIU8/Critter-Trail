@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "result": {
+    "id": "crittertrail:honeyfruit_bowl",
+    "count": 1
+  },
+  "ingredients": [
+    "minecraft:bowl",
+    "minecraft:honeycomb",
+    "minecraft:melon_slice"
+  ]
+}

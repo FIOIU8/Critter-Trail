@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "result": {
+    "id": "crittertrail:apple_slice",
+    "count": 4
+  },
+  "ingredients": [
+    "minecraft:apple"
+  ]
+}

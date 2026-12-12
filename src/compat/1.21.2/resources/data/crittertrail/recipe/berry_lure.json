@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "result": {
+    "id": "crittertrail:berry_lure",
+    "count": 4
+  },
+  "ingredients": [
+    "minecraft:sweet_berries",
+    "minecraft:melon_seeds",
+    "minecraft:sugar"
+  ]
+}

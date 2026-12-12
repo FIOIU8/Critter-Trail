@@ -1,0 +1,4 @@
+{
+  "snake.hiss": { "subtitle": "subtitles.crittertrail.snake.hiss", "sounds": [{ "name": "minecraft:entity.cat.hiss", "type": "event" }] },
+  "venom.whisper": { "subtitle": "subtitles.crittertrail.venom.whisper", "sounds": [{ "name": "minecraft:entity.silverfish.ambient", "type": "event" }] }
+}

@@ -1,0 +1,78 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+def targets = [
+    '1.21.1': [neo: neo_version, neoRange: "[${neo_version},21.2)", compat: '1.21.1', eggApi: 'deferred-egg'],
+    '1.21.2': [neo: '21.2.1-beta', neoRange: '[21.2.1-beta,21.3)', compat: '1.21.2', eggApi: 'deferred-egg'],
+    '1.21.3': [neo: '21.3.100', neoRange: '[21.3.100,21.4)', compat: '1.21.2', eggApi: 'direct-egg'],
+]
+def minecraftTarget = providers.gradleProperty('mc_target').getOrElse('1.21.1')
+def target = targets[minecraftTarget]
+if (target == null) {
+    throw new GradleException("Unknown Minecraft target '${minecraftTarget}'. Available: ${targets.keySet()}")
+}
+def baseline = minecraftTarget == '1.21.1'
+if (!baseline) layout.buildDirectory = layout.projectDirectory.dir("build/mc${minecraftTarget}")
+def developmentRunDirectory = baseline ? 'run' : "run/mc${minecraftTarget}"
+
+group = 'io.github.crittertrail'
+version = mod_version
+base { archivesName = mod_id }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+tasks.named('processResources', ProcessResources).configure {
+    def metadata = [mod_version: mod_version, minecraft_target: minecraftTarget, neoforge_range: target.neoRange]
+    inputs.properties(metadata)
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(metadata)
+    }
+}
+
+// Include both licenses in the downloadable mod, not just the source repository.
+tasks.named('jar', Jar).configure {
+    if (!baseline) archiveClassifier = "mc${minecraftTarget}-neoforge"
+    metaInf {
+        from('LICENSE', 'LICENSE-ASSETS', 'NOTICE', 'TEMPLATE_LICENSE.txt')
+    }
+}
+
+sourceSets {
+    main.java.srcDir("src/compat/${target.compat}/java")
+    main.java.srcDir("src/compat/${target.eggApi}/java")
+    main.resources.srcDir("src/compat/${target.compat}/resources")
+    gameTest {
+        java.srcDir("src/compat/${target.compat}/gameTest")
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+neoForge {
+    version = target.neo
+    addModdingDependenciesTo(sourceSets.gameTest)
+    runs {
+        client {
+            client()
+            gameDirectory = file("${developmentRunDirectory}/client")
+        }
+        server {
+            server()
+            gameDirectory = file("${developmentRunDirectory}/server")
+            programArgument '--nogui'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gameTest
+            gameDirectory = file("${developmentRunDirectory}/gametest")
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+    }
+    mods {
+        crittertrail { sourceSet sourceSets.main }
+        crittertrail_tests { sourceSet sourceSets.gameTest }
+    }
+}
