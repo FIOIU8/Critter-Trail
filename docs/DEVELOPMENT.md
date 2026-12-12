@@ -14,7 +14,7 @@ On Linux and macOS, use `./gradlew` instead. The mod JAR is written to `build/li
 
 ## Porting to another Minecraft version
 
-The default build targets Minecraft 1.21.1. The 1.21.2 and 1.21.3 ports are development targets, not published downloads. They use NeoForge 21.2.1-beta and 21.3.100, respectively:
+The default build targets Minecraft 1.21.1. The 1.21.2 and 1.21.3 ports are experimental preview targets. They use NeoForge 21.2.1-beta and 21.3.100, respectively:
 
 ```powershell
 .\gradlew.bat '-Pmc_target=1.21.2' build runGameTestServer
@@ -37,6 +37,8 @@ The generators do not require npm packages. Generated sources and resources are 
 
 ## Draft releases
 
-Set `mod_version` in `gradle.properties`, commit, and push the branch. Push an annotated `vX.Y.Z` tag matching that version. An ordinary branch push does not create a release draft.
+Set `mod_version` in `gradle.properties`, commit, and push the branch. Push an annotated `vX.Y.Z` tag matching that version. An ordinary branch push does not create a release draft. Use `0.x.y` for previews, starting with `v0.0.1`. Optionally add `docs/releases/X.Y.Z.md` for player-facing release notes; otherwise GitHub generates the notes.
 
-The **Draft release** workflow builds the JAR and attaches it to an unpublished release. Review the JAR and release notes before choosing **Publish release**. The workflow does not replace existing drafts or releases. If it created a draft but could not upload the JAR, use the `mod-jar` artifact from that Actions run to attach the JAR manually. Leave existing version tags on their original commits.
+The **Draft release** workflow runs the same build and GameTest matrix as **Minecraft compatibility** and attaches one JAR per target after all builds and tests pass. A `0.x.y` tag creates an unpublished draft marked as a pre-release and not as the latest stable release. Check the notes, download names, and pre-release setting before choosing **Publish release**.
+
+The workflow does not replace existing drafts or releases. If it created a draft but did not finish uploading assets, use the matching `mod-jar-<minecraft-version>` artifacts from that Actions run to attach the missing JARs manually. Leave existing version tags on their original commits.
