@@ -1,6 +1,6 @@
 package io.github.crittertrail.client;
 
-import io.github.crittertrail.CritterTrail;
+import io.github.crittertrail.PetCompat;
 import io.github.crittertrail.PetSpecies;
 import io.github.crittertrail.TrailPet;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -15,7 +15,7 @@ final class PetRenderer extends MobRenderer<TrailPet, PetRenderer.State, PetMode
     PetRenderer(EntityRendererProvider.Context context, PetSpecies species) {
         super(context, new PetModel(context.bakeLayer(PetClient.layer(species)), species), species.shadow);
         this.species = species;
-        texture = CritterTrail.id("textures/entity/" + species.id + ".png");
+        texture = PetCompat.id("textures/entity/" + species.id + ".png");
     }
 
     @Override

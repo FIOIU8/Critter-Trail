@@ -3,7 +3,6 @@ package io.github.crittertrail;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.FoliageColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
@@ -25,24 +24,21 @@ final class Camouflage {
         int color;
         if (inWater || map == MapColor.WATER) color = biome.getWaterColor();
         else if (surface.is(BlockTags.LEAVES)) color = foliageColor(biome, surface);
-        else if (map == MapColor.GRASS || map == MapColor.PLANT || map == MapColor.NONE) color = grassColor(biome, position);
+        else if (map == MapColor.GRASS || map == MapColor.PLANT || map == MapColor.NONE) {
+            color = PetCompat.grassColor(biome, position, () -> climateColor(biome));
+        }
         else if (surface.is(Blocks.SNOW) || surface.is(Blocks.SNOW_BLOCK) || surface.is(Blocks.POWDER_SNOW)) color = 0xBDDCE8;
         else color = map.col;
         // Keep dark surfaces readable without changing their relative RGB channels.
         return PetPlatform.lerpColor(.21F, color | 0xFF000000, 0xFFF4F4F4);
     }
 
-    private static int grassColor(Biome biome, BlockPos position) {
-        var effects = biome.getModifiedSpecialEffects();
-        int base = effects.getGrassColorOverride().orElseGet(() -> climateColor(biome));
-        return effects.getGrassColorModifier().modifyColor(position.getX(), position.getZ(), base);
-    }
-
     private static int foliageColor(Biome biome, BlockState surface) {
-        if (surface.is(Blocks.SPRUCE_LEAVES)) return FoliageColor.getEvergreenColor();
-        if (surface.is(Blocks.BIRCH_LEAVES)) return FoliageColor.getBirchColor();
-        if (surface.is(Blocks.MANGROVE_LEAVES)) return FoliageColor.getMangroveColor();
-        return biome.getModifiedSpecialEffects().getFoliageColorOverride().orElseGet(
+        // Vanilla's fixed leaf tints are the same across targets, but its accessors are not.
+        if (surface.is(Blocks.SPRUCE_LEAVES)) return 0xFF619961;
+        if (surface.is(Blocks.BIRCH_LEAVES)) return 0xFF80A755;
+        if (surface.is(Blocks.MANGROVE_LEAVES)) return 0xFF92C648;
+        return PetCompat.foliageColor(biome,
                 () -> PetPlatform.lerpColor(.32F, climateColor(biome), 0xFF255B24));
     }
 

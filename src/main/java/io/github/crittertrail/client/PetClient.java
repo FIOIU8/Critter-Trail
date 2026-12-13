@@ -1,6 +1,7 @@
 package io.github.crittertrail.client;
 
 import io.github.crittertrail.CritterTrail;
+import io.github.crittertrail.PetCompat;
 import io.github.crittertrail.PetRegistry;
 import io.github.crittertrail.PetSpecies;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -17,7 +18,7 @@ public final class PetClient {
         modBus.addListener(PetClient::renderers);
     }
 
-    static ModelLayerLocation layer(PetSpecies species) { return new ModelLayerLocation(CritterTrail.id(species.id), "main"); }
+    static ModelLayerLocation layer(PetSpecies species) { return new ModelLayerLocation(PetCompat.id(species.id), "main"); }
 
     private static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         for (PetSpecies species : PetSpecies.values()) {

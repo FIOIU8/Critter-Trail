@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "crittertrail:item/pet_egg_base",
+    "layer1": "crittertrail:item/pet_egg_spots"
+  }
+}

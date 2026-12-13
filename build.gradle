@@ -7,6 +7,14 @@ def targets = [
     '1.21.1': [neo: neo_version, neoRange: "[${neo_version},21.2)", compat: '1.21.1', eggApi: 'deferred-egg'],
     '1.21.2': [neo: '21.2.1-beta', neoRange: '[21.2.1-beta,21.3)', compat: '1.21.2', eggApi: 'deferred-egg'],
     '1.21.3': [neo: '21.3.100', neoRange: '[21.3.100,21.4)', compat: '1.21.2', eggApi: 'direct-egg'],
+    '1.21.4': [neo: '21.4.161', neoRange: '[21.4.161,21.5)', compat: '1.21.2', eggApi: 'model-tinted-egg', itemModels: '1.21.4', testApi: '1.21.4'],
+    '1.21.5': [neo: '21.5.101', neoRange: '[21.5.101,21.6)', compat: '1.21.2', eggApi: 'model-tinted-egg', itemModels: '1.21.4', testApi: '1.21.5', modern: true],
+    '1.21.6': [neo: '21.6.20-beta', neoRange: '[21.6.20-beta,21.7)', compat: '1.21.2', eggApi: 'model-tinted-egg', itemModels: '1.21.4', testApi: '1.21.5', modern: true, valueStorage: true],
+    '1.21.7': [neo: '21.7.25-beta', neoRange: '[21.7.25-beta,21.8)', compat: '1.21.2', eggApi: 'model-tinted-egg', itemModels: '1.21.4', testApi: '1.21.5', modern: true, valueStorage: true],
+    '1.21.8': [neo: '21.8.57', neoRange: '[21.8.57,21.9)', compat: '1.21.2', eggApi: 'model-tinted-egg', itemModels: '1.21.4', testApi: '1.21.5', modern: true, valueStorage: true],
+    '1.21.9': [neo: '21.9.16-beta', neoRange: '[21.9.16-beta,21.10)', compat: '1.21.2', itemModels: '1.21.4', testApi: '1.21.9', modern: true, valueStorage: true, componentEgg: true],
+    '1.21.10': [neo: '21.10.64', neoRange: '[21.10.64,21.11)', compat: '1.21.2', itemModels: '1.21.4', testApi: '1.21.9', modern: true, valueStorage: true, componentEgg: true],
+    '1.21.11': [neo: '21.11.48', neoRange: '[21.11.48,21.12)', compat: '1.21.11', itemModels: '1.21.4', testApi: '1.21.9', modern: true, valueStorage: true, componentEgg: true],
 ]
 def minecraftTarget = providers.gradleProperty('mc_target').getOrElse('1.21.1')
 def target = targets[minecraftTarget]
@@ -42,10 +50,23 @@ tasks.named('jar', Jar).configure {
 
 sourceSets {
     main.java.srcDir("src/compat/${target.compat}/java")
-    main.java.srcDir("src/compat/${target.eggApi}/java")
-    main.resources.srcDir("src/compat/${target.compat}/resources")
+    if (target.eggApi) main.java.srcDir("src/compat/${target.eggApi}/java")
+    if (!baseline) main.java.srcDir('src/compat/render-state/java')
+    if (target.compat != '1.21.11') main.java.srcDir('src/compat/resource-location/java')
+    if (target.valueStorage) main.java.srcDir('src/compat/value-storage/java')
+    else main.java.srcDir('src/compat/compound-tag/java')
+    if (target.componentEgg) main.java.srcDir('src/compat/1.21.9/java')
+    if (target.modern) {
+        main.java.srcDir('src/compat/1.21.5/java')
+        if (!target.componentEgg) main.java.srcDir('src/compat/1.21.5/nbt')
+    } else main.java.srcDir('src/compat/legacy-1.21/java')
+    main.resources.srcDir("src/compat/${baseline ? '1.21.1' : '1.21.2'}/resources")
+    if (target.itemModels) main.resources.srcDir("src/compat/${target.itemModels}/resources")
     gameTest {
-        java.srcDir("src/compat/${target.compat}/gameTest")
+        java.srcDir("src/compat/${target.testApi ?: target.compat}/gameTest")
+        java.srcDir(target.valueStorage ? 'src/compat/value-storage/gameTest' : 'src/compat/compound-tag/gameTest')
+        if (target.modern) java.srcDir('src/compat/data-driven-tests/gameTest')
+        if (!target.modern) java.srcDir('src/compat/legacy-1.21/gameTest')
         compileClasspath += sourceSets.main.output
         runtimeClasspath += sourceSets.main.output
     }
@@ -68,7 +89,12 @@ neoForge {
             type = 'gameTestServer'
             sourceSet = sourceSets.gameTest
             gameDirectory = file("${developmentRunDirectory}/gametest")
-            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+            if (target.modern) {
+                programArgument '--tests'
+                programArgument "${mod_id}:*"
+            } else {
+                systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+            }
         }
     }
     mods {

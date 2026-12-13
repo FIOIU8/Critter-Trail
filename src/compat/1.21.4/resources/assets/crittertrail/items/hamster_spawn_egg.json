@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "crittertrail:item/pet_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -2844332
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -401476
+      }
+    ]
+  }
+}

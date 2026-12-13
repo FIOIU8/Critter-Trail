@@ -3,7 +3,6 @@ package io.github.crittertrail;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -61,7 +60,7 @@ public final class SnakeVenom {
 
     private static void affectBreathing(LivingBreatheEvent event) {
         LivingEntity entity = event.getEntity();
-        if (entity.level().isClientSide || !event.canBreathe() || !entity.getEyeInFluidType().isAir()
+        if (entity.level().isClientSide() || !event.canBreathe() || !entity.getEyeInFluidType().isAir()
                 || entity instanceof Player player && player.getAbilities().invulnerable || !entity.hasEffect(NEUROVENOM)) return;
         // Show breath loss on dry land, but never suffocate a victim on land solely from this effect.
         int reserve = Math.max(1, entity.getMaxAirSupply() / 5);
@@ -78,19 +77,19 @@ public final class SnakeVenom {
         NeurovenomEffect() {
             super(MobEffectCategory.HARMFUL, 0x81A83B);
             var operation = AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
-            addAttributeModifier(Attributes.MOVEMENT_SPEED, CritterTrail.id("neurovenom_speed"), -.62, operation);
-            addAttributeModifier(Attributes.JUMP_STRENGTH, CritterTrail.id("neurovenom_jump"), -.48, operation);
-            addAttributeModifier(Attributes.ATTACK_DAMAGE, CritterTrail.id("neurovenom_attack"), -.36, operation);
+            addAttributeModifier(Attributes.MOVEMENT_SPEED, PetCompat.id("neurovenom_speed"), -.62, operation);
+            addAttributeModifier(Attributes.JUMP_STRENGTH, PetCompat.id("neurovenom_jump"), -.48, operation);
+            addAttributeModifier(Attributes.ATTACK_DAMAGE, PetCompat.id("neurovenom_attack"), -.36, operation);
         }
 
         @Override
         public void onEffectAdded(LivingEntity entity, int amplifier) {
             super.onEffectAdded(entity, amplifier);
             if (entity instanceof ServerPlayer player && !player.getAbilities().invulnerable
-                    && !player.hasEffect(MobEffects.CONFUSION) && player.getRandom().nextInt(8) == 0) {
+                    && !player.hasEffect(PetVersion.NAUSEA) && player.getRandom().nextInt(8) == 0) {
                 // Vanilla nausea respects the user's Distortion Effects accessibility setting.
-                player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 20 * 5, 0, false, false, true));
-                player.playNotifySound(WHISPER.get(), SoundSource.NEUTRAL, .20F, .85F);
+                player.addEffect(new MobEffectInstance(PetVersion.NAUSEA, 20 * 5, 0, false, false, true));
+                PetCompat.whisper(player, WHISPER);
             }
         }
     }

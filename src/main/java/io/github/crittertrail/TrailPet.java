@@ -5,13 +5,10 @@ import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -24,6 +21,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -54,7 +52,6 @@ public final class TrailPet extends PetEntityBase {
     private static final EntityDataAccessor<Integer> BOND_XP = SynchedEntityData.defineId(TrailPet.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> PLAY_CUE = SynchedEntityData.defineId(TrailPet.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> CAMOUFLAGE = SynchedEntityData.defineId(TrailPet.class, EntityDataSerializers.INT);
-    private static final ResourceLocation BOND_HEALTH = CritterTrail.id("bond_health");
 
     private final PetSpecies species;
     private @Nullable UUID trustCandidate;
@@ -106,7 +103,7 @@ public final class TrailPet extends PetEntityBase {
     @Override
     protected boolean petAttack(Entity target, BooleanSupplier vanillaDamage) {
         if (species != PetSpecies.SNAKE) return vanillaDamage.getAsBoolean();
-        if (level().isClientSide || isBaby() || target instanceof Player player && (isTame()
+        if (level().isClientSide() || isBaby() || target instanceof Player player && (isTame()
                 || player.getAbilities().invulnerable || level().getDifficulty() == Difficulty.PEACEFUL)) return false;
         boolean hit = vanillaDamage.getAsBoolean();
         if (hit && target instanceof LivingEntity victim && victim.isAlive()) SnakeVenom.envenom(victim, this);
@@ -116,14 +113,14 @@ public final class TrailPet extends PetEntityBase {
     public int camouflageTarget() { return entityData.get(CAMOUFLAGE); }
 
     public int camouflageColor(float partialTick) {
-        if (!level().isClientSide) return camouflageTarget();
+        if (!level().isClientSide()) return camouflageTarget();
         return Camouflage.blend(tickCount - camouflageStart + partialTick, camouflageFrom, camouflageTo);
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (species == PetSpecies.CHAMELEON && !level().isClientSide
+        if (species == PetSpecies.CHAMELEON && !level().isClientSide()
                 && (tickCount + getId()) % Camouflage.SAMPLE_TICKS == 0 && (onGround() || isInWater())) {
             entityData.set(CAMOUFLAGE, Camouflage.sample(level(), blockPosition(), getOnPos(), isInWater()));
         }
@@ -182,7 +179,7 @@ public final class TrailPet extends PetEntityBase {
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
-        if (!level().isClientSide) return;
+        if (!level().isClientSide()) return;
         if (PLAY_CUE.equals(key) && tickCount > 0) lastPlayTick = tickCount;
         if (CAMOUFLAGE.equals(key)) {
             // Start from the currently displayed tint if the surface changes mid-fade.
@@ -202,11 +199,11 @@ public final class TrailPet extends PetEntityBase {
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (species == PetSpecies.SNAKE && stack.is(Items.GLASS_BOTTLE)) {
-            if (!level().isClientSide) collectVenom(player, hand, stack);
-            return level().isClientSide ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
+            if (!level().isClientSide()) collectVenom(player, hand, stack);
+            return level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
         }
         if (stack.getItem() instanceof CareItem care) {
-            if (level().isClientSide) return InteractionResult.SUCCESS;
+            if (level().isClientSide()) return InteractionResult.SUCCESS;
             if (care.species != species) {
                 tell(player, "wrong_species", getType().getDescription());
             } else if (!isTame()) {
@@ -225,7 +222,7 @@ public final class TrailPet extends PetEntityBase {
         if (hand == InteractionHand.MAIN_HAND && stack.isEmpty()) {
             if (player.getOffhandItem().getItem() instanceof CareItem
                     || (species == PetSpecies.SNAKE && player.getOffhandItem().is(Items.GLASS_BOTTLE))) return InteractionResult.PASS;
-            if (!level().isClientSide) {
+            if (!level().isClientSide()) {
                 if (!isTame()) tell(player, "wild");
                 else if (!isKeeper(player)) tell(player, "not_owner");
                 else if (player.isShiftKeyDown()) showStatus(player);
@@ -235,7 +232,7 @@ public final class TrailPet extends PetEntityBase {
                     tell(player, isOrderedToSit() ? "stay" : "follow", getDisplayName());
                 }
             }
-            return level().isClientSide ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
+            return level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
         }
         return super.mobInteract(player, hand);
     }
@@ -255,7 +252,9 @@ public final class TrailPet extends PetEntityBase {
         }
     }
 
-    private boolean isKeeper(Player player) { return player.getUUID().equals(getOwnerUUID()); }
+    public UUID keeperId() { return PetVersion.ownerId(this); }
+
+    private boolean isKeeper(Player player) { return player.getUUID().equals(keeperId()); }
 
     private void buildTrust(Player player, ItemStack stack) {
         stack.consume(1, player);
@@ -299,7 +298,7 @@ public final class TrailPet extends PetEntityBase {
             return;
         }
         playReady = now + Bond.PLAY_INTERVAL;
-        stack.hurtAndBreak(1, player, getSlotForHand(hand));
+        stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
         entityData.set(PLAY_CUE, entityData.get(PLAY_CUE) + 1);
         particles(ParticleTypes.NOTE, 7);
         playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, .44F, 1.35F);
@@ -322,7 +321,7 @@ public final class TrailPet extends PetEntityBase {
     @Override
     public boolean canMate(Animal other) {
         return other instanceof TrailPet mate && mate != this && mate.species == species
-                && isTame() && mate.isTame() && getOwnerUUID() != null && getOwnerUUID().equals(mate.getOwnerUUID())
+                && isTame() && mate.isTame() && keeperId() != null && keeperId().equals(mate.keeperId())
                 && bondLevel() >= 2 && mate.bondLevel() >= 2 && !isOrderedToSit() && !mate.isOrderedToSit()
                 && getAge() == 0 && mate.getAge() == 0 && isInLove() && mate.isInLove();
     }
@@ -334,7 +333,7 @@ public final class TrailPet extends PetEntityBase {
         TrailPet child = PetPlatform.createOffspring(PetRegistry.of(species).type().get(), level);
         if (child != null) {
             child.setTame(true, true);
-            child.setOwnerUUID(getOwnerUUID());
+            PetVersion.setOwnerId(child, keeperId());
             child.setPersistenceRequired();
         }
         return child;
@@ -351,12 +350,13 @@ public final class TrailPet extends PetEntityBase {
         } else showStatus(player);
     }
 
-    private void setBondXp(int xp) {
+    @Override
+    void setBondXp(int xp) {
         entityData.set(BOND_XP, Mth.clamp(xp, 0, Bond.MAX_XP));
         var health = getAttribute(Attributes.MAX_HEALTH);
         if (health != null) {
-            health.removeModifier(BOND_HEALTH);
-            if (bondLevel() > 1) health.addTransientModifier(new AttributeModifier(BOND_HEALTH,
+            health.removeModifier(PetCompat.BOND_HEALTH);
+            if (bondLevel() > 1) health.addTransientModifier(new AttributeModifier(PetCompat.BOND_HEALTH,
                     2.0 * (bondLevel() - 1), AttributeModifier.Operation.ADD_VALUE));
         }
     }
@@ -380,34 +380,30 @@ public final class TrailPet extends PetEntityBase {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
+    void writePetData(PetData.Output tag) {
         tag.putInt("BondXp", bondXp());
         tag.putLong("TreatReady", treatReady);
         tag.putLong("PlayReady", playReady);
         if (species == PetSpecies.CHAMELEON) tag.putInt("Camouflage", camouflageTarget());
         if (species == PetSpecies.SNAKE) tag.putLong("VenomReady", venomReady);
         if (trustCandidate != null && !isTame()) {
-            tag.putUUID("TrustCandidate", trustCandidate);
+            tag.putUuid("TrustCandidate", trustCandidate);
             tag.putInt("Trust", trust);
         }
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        // LivingEntity restores/clamps saved health during super; install the bond modifier first.
-        setBondXp(tag.getInt("BondXp"));
-        super.readAdditionalSaveData(tag);
+    void readPetData(PetData.Input tag) {
         if (!isTame()) setBondXp(0);
-        if (species == PetSpecies.CHAMELEON && tag.contains("Camouflage", Tag.TAG_INT)) {
-            entityData.set(CAMOUFLAGE, tag.getInt("Camouflage") | 0xFF000000);
+        if (species == PetSpecies.CHAMELEON) {
+            entityData.set(CAMOUFLAGE, tag.intOr("Camouflage", Camouflage.DEFAULT) | 0xFF000000);
         }
         long now = level().getGameTime();
-        treatReady = Math.clamp(tag.getLong("TreatReady"), 0, now + Bond.TREAT_INTERVAL);
-        playReady = Math.clamp(tag.getLong("PlayReady"), 0, now + Bond.PLAY_INTERVAL);
-        if (species == PetSpecies.SNAKE) venomReady = Math.clamp(tag.getLong("VenomReady"), 0, now + SnakeVenom.COLLECTION_INTERVAL);
-        trustCandidate = !isTame() && tag.hasUUID("TrustCandidate") ? tag.getUUID("TrustCandidate") : null;
-        trust = trustCandidate == null ? 0 : Mth.clamp(tag.getInt("Trust"), 0, Bond.TRUST_REQUIRED - 1);
+        treatReady = Math.clamp(tag.longOrZero("TreatReady"), 0, now + Bond.TREAT_INTERVAL);
+        playReady = Math.clamp(tag.longOrZero("PlayReady"), 0, now + Bond.PLAY_INTERVAL);
+        if (species == PetSpecies.SNAKE) venomReady = Math.clamp(tag.longOrZero("VenomReady"), 0, now + SnakeVenom.COLLECTION_INTERVAL);
+        trustCandidate = isTame() ? null : tag.uuidOrNull("TrustCandidate");
+        trust = trustCandidate == null ? 0 : Mth.clamp(tag.intOr("Trust", 0), 0, Bond.TRUST_REQUIRED - 1);
     }
 
     @Override

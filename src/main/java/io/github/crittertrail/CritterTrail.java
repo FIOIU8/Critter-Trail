@@ -1,6 +1,5 @@
 package io.github.crittertrail;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
@@ -17,10 +16,6 @@ public final class CritterTrail {
         SnakeVenom.register(bus);
         bus.addListener(CritterTrail::attributes);
         bus.addListener(CritterTrail::spawnPlacements);
-    }
-
-    public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(ID, path);
     }
 
     private static void attributes(EntityAttributeCreationEvent event) {
