@@ -46,11 +46,28 @@ All five spawn eggs are in the Critter Trail Creative tab. The pet items use sha
 
 ## Animal drops and crab shell armor
 
-- **Crab:** Drops one raw crab meat (60%) or one to two crab shells (40%), never both on the same death. Eat the meat raw or cook it in a furnace, smoker, or campfire for more hunger restoration.
-- **Hamster:** Drops one to two foraged seeds. Craft each into two seed clusters.
-- **Sandband snake:** Drops one to two scales. Use a scale in place of the copper ingot in the rattle rope recipe.
-- **Deer and chameleons** are protected in the mod. They drop neither items nor experience on death.
-- **Crab shell armor:** Use crab shells in the standard armor crafting patterns: 5 for a helmet, 8 for a chestplate, 7 for leggings, and 4 for boots. The full set grants 12 armor points. Use shells to repair it at an anvil.
+### Animal drops
+
+| Animal | Drops on death | Uses |
+| --- | --- | --- |
+| Crab | 1 raw crab meat (60%) or 1–2 crab shells (40%), never both | Raw crab meat restores 2 hunger points. Cook it in a furnace, smoker, or campfire to make cooked crab meat, which restores 5. Use crab shells to craft and repair crab shell armor. |
+| Hamster | 1–2 foraged seeds | Craft 1 foraged seed into 2 seed clusters. |
+| Sandband snake | 1–2 sandband scales | Use 1 scale instead of the copper ingot in the rattle rope recipe. You still need string and bamboo. |
+| Deer and chameleons | No items or experience | These animals are protected in the mod. |
+
+### Crab shell armor
+
+Arrange crab shells in a crafting table using the standard armor patterns.
+
+| Piece | Crab shells required | Armor points |
+| --- | ---: | ---: |
+| Helmet | 5 | 2 |
+| Chestplate | 8 | 5 |
+| Leggings | 7 | 4 |
+| Boots | 4 | 1 |
+| **Full set** | **24** | **12** |
+
+Repair any piece at an anvil using crab shells.
 
 ## Chameleon camouflage
 
