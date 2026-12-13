@@ -4,6 +4,7 @@ plugins {
 }
 
 def targets = [
+    '1.21': [neo: '21.0.167', neoRange: '[21.0.167,21.1)', compat: '1.21.1', eggApi: 'deferred-egg'],
     '1.21.1': [neo: neo_version, neoRange: "[${neo_version},21.2)", compat: '1.21.1', eggApi: 'deferred-egg'],
     '1.21.2': [neo: '21.2.1-beta', neoRange: '[21.2.1-beta,21.3)', compat: '1.21.2', eggApi: 'deferred-egg'],
     '1.21.3': [neo: '21.3.100', neoRange: '[21.3.100,21.4)', compat: '1.21.2', eggApi: 'direct-egg'],
@@ -22,6 +23,7 @@ if (target == null) {
     throw new GradleException("Unknown Minecraft target '${minecraftTarget}'. Available: ${targets.keySet()}")
 }
 def baseline = minecraftTarget == '1.21.1'
+def legacyApi = target.compat == '1.21.1'
 if (!baseline) layout.buildDirectory = layout.projectDirectory.dir("build/mc${minecraftTarget}")
 def developmentRunDirectory = baseline ? 'run' : "run/mc${minecraftTarget}"
 
@@ -50,11 +52,11 @@ tasks.named('jar', Jar).configure {
 
 sourceSets {
     main.java.srcDir("src/compat/${target.compat}/java")
-    if (!baseline && !target.modern) {
+    if (!legacyApi && !target.modern) {
         main.java.srcDir(minecraftTarget == '1.21.4' ? 'src/compat/1.21.4/java' : 'src/compat/shell-armor-1.21.2/java')
     }
     if (target.eggApi) main.java.srcDir("src/compat/${target.eggApi}/java")
-    if (!baseline) main.java.srcDir('src/compat/render-state/java')
+    if (!legacyApi) main.java.srcDir('src/compat/render-state/java')
     if (target.compat != '1.21.11') main.java.srcDir('src/compat/resource-location/java')
     if (target.valueStorage) main.java.srcDir('src/compat/value-storage/java')
     else main.java.srcDir('src/compat/compound-tag/java')
@@ -63,7 +65,7 @@ sourceSets {
         main.java.srcDir('src/compat/1.21.5/java')
         if (!target.componentEgg) main.java.srcDir('src/compat/1.21.5/nbt')
     } else main.java.srcDir('src/compat/legacy-1.21/java')
-    main.resources.srcDir("src/compat/${baseline ? '1.21.1' : '1.21.2'}/resources")
+    main.resources.srcDir("src/compat/${legacyApi ? '1.21.1' : '1.21.2'}/resources")
     if (target.itemModels) main.resources.srcDir("src/compat/${target.itemModels}/resources")
     gameTest {
         java.srcDir("src/compat/${target.testApi ?: target.compat}/gameTest")
