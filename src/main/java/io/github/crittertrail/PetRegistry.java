@@ -1,11 +1,13 @@
 package io.github.crittertrail;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -24,6 +26,15 @@ public final class PetRegistry {
 
     public static final DeferredItem<Item> SNAKE_VENOM = ITEMS.registerSimpleItem("snake_venom",
             new Item.Properties().stacksTo(16).craftRemainder(Items.GLASS_BOTTLE));
+    public static final DeferredItem<Item> RAW_CRAB = food("raw_crab", 2, 0.3F);
+    public static final DeferredItem<Item> COOKED_CRAB = food("cooked_crab", 5, 0.6F);
+    public static final DeferredItem<Item> CRAB_SHELL = ITEMS.registerSimpleItem(CrabArmor.MATERIAL);
+    public static final DeferredItem<Item> FORAGED_SEEDS = ITEMS.registerSimpleItem("foraged_seeds");
+    public static final DeferredItem<Item> SANDBAND_SCALE = ITEMS.registerSimpleItem("sandband_scale");
+    public static final DeferredItem<Item> CRAB_HELMET = armor(CrabArmor.HELMET);
+    public static final DeferredItem<Item> CRAB_CHESTPLATE = armor(CrabArmor.CHESTPLATE);
+    public static final DeferredItem<Item> CRAB_LEGGINGS = armor(CrabArmor.LEGGINGS);
+    public static final DeferredItem<Item> CRAB_BOOTS = armor(CrabArmor.BOOTS);
 
     static {
         for (PetSpecies species : PetSpecies.values()) {
@@ -51,15 +62,29 @@ public final class PetRegistry {
                         output.accept(pet.egg().get());
                     }
                     output.accept(SNAKE_VENOM.get());
+                    for (var item : List.of(RAW_CRAB, COOKED_CRAB, CRAB_SHELL, FORAGED_SEEDS, SANDBAND_SCALE,
+                            CRAB_HELMET, CRAB_CHESTPLATE, CRAB_LEGGINGS, CRAB_BOOTS)) {
+                        output.accept(item.get());
+                    }
                 }).build());
     }
 
     private PetRegistry() {}
 
+    private static DeferredItem<Item> food(String id, int nutrition, float saturationModifier) {
+        return ITEMS.registerSimpleItem(id, new Item.Properties().food(new FoodProperties.Builder()
+                .nutrition(nutrition).saturationModifier(saturationModifier).build()));
+    }
+
+    private static DeferredItem<Item> armor(CrabArmor piece) {
+        return ITEMS.registerItem(piece.id, properties -> CrabArmorPlatform.create(piece, properties));
+    }
+
     public static Entry of(PetSpecies species) { return PETS.get(species); }
 
     static void register(IEventBus bus) {
         ENTITIES.register(bus);
+        CrabArmorPlatform.register(bus);
         ITEMS.register(bus);
         TABS.register(bus);
     }

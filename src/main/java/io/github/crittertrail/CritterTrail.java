@@ -3,7 +3,10 @@ package io.github.crittertrail;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 
@@ -16,6 +19,13 @@ public final class CritterTrail {
         SnakeVenom.register(bus);
         bus.addListener(CritterTrail::attributes);
         bus.addListener(CritterTrail::spawnPlacements);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, CritterTrail::preventProtectedDrops);
+    }
+
+    private static void preventProtectedDrops(LivingDropsEvent event) {
+        if (event.getEntity() instanceof TrailPet pet && !pet.species().allowsDeathRewards()) {
+            event.setCanceled(true);
+        }
     }
 
     private static void attributes(EntityAttributeCreationEvent event) {

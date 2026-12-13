@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crittertrail:crab_shell"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crittertrail:crab_shell"
+      }
+    ]
+  }
+}

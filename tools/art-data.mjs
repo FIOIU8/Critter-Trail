@@ -3,7 +3,7 @@
 const rgb = hex => [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16));
 const shade = (color, delta) => color.map(c => Math.min(255, Math.max(0, c + delta)));
 const palette = Object.fromEntries(Object.entries({
-  jade:'518c76', pine:'285047', sandScale:'d7b76e', amber:'efad42', fang:'f6e7bc',
+  dune:'bc8858', sandBand:'664637', sandScale:'e2c58b', amber:'efad42', fang:'f6e7bc',
   shell:'cb5540', ridge:'f08859', claw:'dd664a', leg:'a74139', joint:'763a37',
   eye:'241e29', glint:'fff3cd', stalk:'eb8f62',
   fur:'a66442', velvet:'b67750', cream:'eac796', muzzle:'826050', nose:'3d2930',
@@ -95,10 +95,10 @@ for (const [s, sign] of sides) {
 // Sculpted as a linked, tapered spine rather than a rigid bar. Boxes overlap on
 // rounded joints, but the jaw is a separate hinge with a small clearance at rest.
 const snake = [
-  part('root','body',[0,21.75,0],[box(-2.5,-2.5,-3,5,4,7,'jade','snake_scales')]),
-  part('body','neck',[0,-.23,-2.1],[box(-1.94,-1.67,-5,4,3,6,'jade','snake_scales')],[-.70,0,0]),
-  part('neck','head',[0,-.35,-4.3],[box(-2.51,-2.6,-3.5,5,3,5,'jade','snake_face'),
-    box(-1.96,-1.7,-5.26,4,2,2,'pine','snake_nose'),
+  part('root','body',[0,21.75,0],[box(-2.5,-2.5,-3,5,4,7,'dune','snake_scales')]),
+  part('body','neck',[0,-.23,-2.1],[box(-1.94,-1.67,-5,4,3,6,'dune','snake_scales')],[-.70,0,0]),
+  part('neck','head',[0,-.35,-4.3],[box(-2.07,-2.6,-3.5,4,3,5,'dune','snake_face'),
+    box(-1.96,-1.7,-5.26,4,2,2,'sandBand','snake_nose'),
     box(-1.36,.19,-4.59,1,1,1,'fang'),box(.43,.24,-4.55,1,1,1,'fang')],[.58,0,0]),
   part('head','jaw',[0,.77,.42],[box(-1.99,-.22,-5.34,4,1,5,'sandScale')]),
 ];
@@ -108,7 +108,7 @@ for (const [i,w] of linkWidths.entries()) {
   const h=i<3?3:(i<6?2:1);
   const tilt = [.31,.39,.12,-.38,-.46,-.16,.31][i];
   snake.push(part(i===0?'body':`link_${i-1}`,`link_${i}`,[0,linkRise[i],i===0?3.15:3.06],
-    [box(-w/2+.012*i,.95-h,-.86, w,h,5,'jade','snake_scales')], [0,tilt,0]));
+    [box(-w/2+.012*i,.95-h,-.86, w,h,5,'dune','snake_scales')], [0,tilt,0]));
 }
 
 export const models = { crab, deer, hamster, chameleon, snake };
@@ -154,15 +154,15 @@ export function paintModelPixel(u, v, w, h, material, side, detail, x, y) {
     if (outer && y===0 && x===1) color=[255,255,255];
   }
   if (detail === 'snake_scales') {
-    if (side === 'top' && ((y + (x===0||x===w-1?1:0)) % 5 === 1)) color=shade(palette.pine,grain);
+    if (side === 'top' && ((y + Math.abs(x - Math.floor(w/2))) % 4 <= 1)) color=shade(palette.sandBand,grain);
     else if (side === 'bottom') color=shade(palette.sandScale,-18+grain);
     else if ((side==='left'||side==='right') && y===h-1) color=shade(palette.sandScale,-22+grain);
-    else if ((side==='left'||side==='right') && (x+2*y)%5===1) color=shade(palette.amber,-31+grain);
+    else if ((side==='left'||side==='right') && (x+y)%4<=1) color=shade(palette.sandBand,grain);
   }
   if (detail === 'snake_face') {
     if ((side==='left'||side==='right') && y===1 && x<3) color=x===1?palette.eye:palette.amber;
     if ((side==='left'||side==='right') && y===h-1) color=shade(palette.sandScale,-12+grain);
-    if (side==='top' && (x===0||x===w-1) && y>1) color=shade(palette.pine,10+grain);
+    if (side==='top' && y===1+Math.abs(x-1)) color=shade(palette.sandBand,10+grain);
   }
   if (detail === 'snake_nose' && side==='front' && y===0 && (x===0||x===w-1)) color=palette.eye;
   if (detail === 'shine' && (side==='top'||side==='front') && x===0 && y===0) color = shade(palette.glint,-35);
@@ -171,6 +171,15 @@ export function paintModelPixel(u, v, w, h, material, side, detail, x, y) {
 }
 
 export const icons = {
+  raw_crab: ['........KKK','......KKPPK','....KKPWWPK','...KPWWPPK','..KPPWWPK','.KPPWWPK','KPPWPPK','KSPPPK','.KKKK'],
+  cooked_crab: ['........KKK','......KKRRK','....KKRSSRK','...KRSWWRK','..KRSWSRK','.KRSWSRK','KRSRSRK','KARRRK','.KKKK'],
+  crab_shell: ['...KKKKK','..KSSSSAK','.KSAARAAAK','KSAARRAAARK','KAARRARAARK','.KARARARK','..KKAKKK','...KKK'],
+  foraged_seeds: ['....KKK','..KKSWK.KK','.KXXSK.KGWK','KXSKK.KGxK','.KKK.KxxK','...KK.KK','..KSWK','...KK'],
+  sandband_scale: ['....KKK','...KSWK','..KXWSK','.KXWWSK','KXXWSXK','KXWSXK','KXSSK','.KKK'],
+  crab_helmet: ['..K.....K','..KK...KK','..KAKKKAK','..KSRRRSK','.KSARARASK','.KARRRRRAK','KAWRRRRWAK','KARKKKKRAK','.KRK..KRK','..KK..KK'],
+  crab_chestplate: ['..KK.....KK','.KAAK...KAAK','KSAARKKKRSAKK','KARRRRSRRRRAK','.KKARRRRAKK','...KARRRAK','...KSARASK','...KRRRRRK','...KARRAK','....KKKK'],
+  crab_leggings: ['.KKKKKKKKK','.KARRSRRAK','.KSRRRRRSK','.KAARKRAAK','.KARRKRRAK','.KSRK.KRSK','.KARK.KRAK','.KRRK.KRRK','.KKK...KKK'],
+  crab_boots: ['..KKK.KKK','..KAK.KAK','..KRK.KRK','..KSK.KSK','.KRKK.KKRK','KAARK.KRAAK','KRRRK.KRRRK','KKKKK.KKKKK'],
   egg_morsel: ['...KKK','..KWWWK','..KWSSK','.KWSSSWK','KWSSSSWWK','KWSSSWWK','.KWWWXK','..KKKK'],
   hunter_platter: ['...KK..KK','..KRRKKWSK','.KRRXKWWSK','KWRRKSWWKK','KXSSSSSSXK','.KXXXXXXK','..KKKKKK'],
   rattle_rope: ['..KKK.KK','.KXWSKXSK','KXSSWKXK','KXXSXKSK','.KKKKKXK','....KXK','...KSK','..KXK','..KK'],
@@ -189,6 +198,6 @@ export const icons = {
   chew_block: ['...KKKKK','..KSSPWSK','.KSSPWWXK','KXSPWXWXK','KXKWXKXXK','KXXKXXXK','KXXWXXK','.KXXXK','..KKK'],
 };
 export const iconColors = { K:'392c36', W:'fff0c1', X:'b87545', S:'efb867', R:'dc5451', G:'6eb67b',
-  x:'25836e', B:'357eaa', C:'6bd2ce', P:'ca697d' };
+  x:'25836e', B:'357eaa', C:'6bd2ce', P:'ca697d', A:'a83938' };
 export const venomIcon = ['....KKKK','...KGWxGK','..KGWGGxGK','..KGKGKGxK','..KGGGGGxK','...KSKSKK','...KSKSK','...K.K.K'];
 export const logo = ['...KKK..KKK','..KRRRK.KRRRK','...KRK...KRK','.KKKXXKKKXXKKK','KRRXKKSKSKKXRRK','.KKRRRRRRRRRKK','..KRRWRRWRRK','...KRRRRRRK','..KKKKKKKKKK','..K.K....K.K'];

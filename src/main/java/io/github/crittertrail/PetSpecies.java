@@ -10,7 +10,7 @@ public enum PetSpecies {
             "seed_cluster", "grain_porridge", "chew_block"),
     CHAMELEON("chameleon", .62F, .90F, .72F, 10, .23, .29F, 0x5C9C4B, 0xC0DB75,
             "berry_lure", "honeyfruit_bowl", "vine_knot"),
-    SNAKE("snake", .84F, .71F, .58F, 12, .27, .35F, 0x367769, 0xE5B75D,
+    SNAKE("snake", .84F, .71F, .58F, 12, .27, .35F, 0xBE844F, 0x654635,
             "egg_morsel", "hunter_platter", "rattle_rope");
 
     public final String id;
@@ -19,6 +19,10 @@ public enum PetSpecies {
     public final float shadow;
     public final int eggBase, eggSpots;
     public final String treat, meal, toy;
+
+    public boolean allowsDeathRewards() {
+        return this == CRAB || this == HAMSTER || this == SNAKE;
+    }
 
     PetSpecies(String id, float width, float height, float eyeHeight, double health, double speed,
                float shadow, int eggBase, int eggSpots, String treat, String meal, String toy) {

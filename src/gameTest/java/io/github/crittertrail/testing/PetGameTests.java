@@ -3,28 +3,45 @@ package io.github.crittertrail.testing;
 import static io.github.crittertrail.testing.PetTestRegistration.assertTrue;
 
 import io.github.crittertrail.Bond;
+import io.github.crittertrail.PetCompat;
 import io.github.crittertrail.PetRegistry;
 import io.github.crittertrail.PetSpecies;
 import io.github.crittertrail.SnakeVenom;
 import io.github.crittertrail.TrailPet;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntArrayTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.crafting.AbstractCookingRecipe;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 final class PetGameTests {
     static void careAndOwnership(GameTestHelper test) {
@@ -295,6 +312,141 @@ final class PetGameTests {
     }
 
     private static int channel(int color, int shift) { return (color >>> shift) & 0xFF; }
+
+    static void animalDeathDrops(GameTestHelper test) {
+        var level = test.getLevel();
+        TrailPet crab = spawn(test, PetSpecies.CRAB, 3);
+        var damage = level.damageSources().generic();
+        var crabLoot = level.getServer().reloadableRegistries().getLootTable(
+                ResourceKey.create(Registries.LOOT_TABLE, PetCompat.id("entities/crab")));
+        var params = new LootParams.Builder(level)
+                .withParameter(LootContextParams.THIS_ENTITY, crab)
+                .withParameter(LootContextParams.ORIGIN, crab.position())
+                .withParameter(LootContextParams.DAMAGE_SOURCE, damage)
+                .create(LootContextParamSets.ENTITY);
+        boolean sawMeat = false;
+        boolean sawShell = false;
+        // Use fixed seeds so branch coverage does not depend on world RNG.
+        for (int i = 1; i <= 32; i++) {
+            var drops = crabLoot.getRandomItems(params, i * 0x9e3779b9L);
+            assertTrue(test, drops.size() == 1, "The crab loot table must produce exactly one stack");
+            var stack = drops.getFirst();
+            assertCrabDrop(test, stack);
+            sawMeat |= stack.is(PetRegistry.RAW_CRAB.get());
+            sawShell |= stack.is(PetRegistry.CRAB_SHELL.get());
+        }
+        assertTrue(test, sawMeat && sawShell, "The crab must be able to drop either meat or shell");
+
+        crab.die(damage);
+        var crabDrops = level.getEntitiesOfClass(ItemEntity.class, crab.getBoundingBox().inflate(1));
+        assertTrue(test, crabDrops.size() == 1, "Crab death did not spawn exactly one item stack");
+        assertCrabDrop(test, crabDrops.getFirst().getItem());
+        assertAnimalDrop(test, PetSpecies.HAMSTER, 5, PetRegistry.FORAGED_SEEDS.get());
+        assertAnimalDrop(test, PetSpecies.SNAKE, 8, PetRegistry.SANDBAND_SCALE.get());
+        checkShapelessDropRecipe(test, "seed_cluster_from_foraged_seeds",
+                new ItemStack(PetRegistry.of(PetSpecies.HAMSTER).treat().get(), 2), PetRegistry.FORAGED_SEEDS.get());
+        checkShapelessDropRecipe(test, "rattle_rope_from_sandband_scale",
+                new ItemStack(PetRegistry.of(PetSpecies.SNAKE).toy().get()), PetRegistry.SANDBAND_SCALE.get(), Items.STRING, Items.BAMBOO);
+        test.succeed();
+    }
+
+    static void protectedAnimalsNoRewards(GameTestHelper test) {
+        var level = test.getLevel();
+        var player = test.makeMockPlayer(GameType.SURVIVAL);
+        for (var species : List.of(PetSpecies.DEER, PetSpecies.CHAMELEON)) {
+            var pet = spawn(test, species, species == PetSpecies.DEER ? 3 : 6);
+            pet.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STICK));
+            pet.setGuaranteedDrop(EquipmentSlot.MAINHAND);
+            pet.setHealth(0.1F);
+            player.attack(pet);
+            assertTrue(test, !pet.isAlive(), "Test player did not defeat " + species);
+            var area = pet.getBoundingBox().inflate(1);
+            assertTrue(test, level.getEntitiesOfClass(ItemEntity.class, area).isEmpty(), "Protected animal dropped an item: " + species);
+            assertTrue(test, level.getEntitiesOfClass(ExperienceOrb.class, area).isEmpty(), "Protected animal dropped experience: " + species);
+        }
+        test.succeed();
+    }
+
+    private static void assertAnimalDrop(GameTestHelper test, PetSpecies species, int x, Item item) {
+        var level = test.getLevel();
+        var pet = spawn(test, species, x);
+        pet.die(level.damageSources().generic());
+        var drops = level.getEntitiesOfClass(ItemEntity.class, pet.getBoundingBox().inflate(1));
+        assertTrue(test, drops.size() == 1, "Expected one item stack from " + species);
+        var drop = drops.getFirst().getItem();
+        assertTrue(test, drop.is(item) && drop.getCount() >= 1 && drop.getCount() <= 2, "Wrong death drop from " + species);
+    }
+
+    private static void checkShapelessDropRecipe(GameTestHelper test, String id, ItemStack result, Item... ingredients) {
+        var level = test.getLevel();
+        var grid = new ArrayList<ItemStack>();
+        for (Item ingredient : ingredients) grid.add(new ItemStack(ingredient));
+        var input = CraftingInput.of(grid.size(), 1, grid);
+        assertTrue(test, PetTestPlatform.recipe(level, id) instanceof ShapelessRecipe recipe && recipe.matches(input, level)
+                && ItemStack.matches(recipe.assemble(input, level.registryAccess()), result), "Invalid drop recipe: " + id);
+    }
+
+    private static void assertCrabDrop(GameTestHelper test, ItemStack stack) {
+        assertTrue(test, (stack.is(PetRegistry.RAW_CRAB.get()) && stack.getCount() == 1)
+                        || (stack.is(PetRegistry.CRAB_SHELL.get()) && stack.getCount() >= 1 && stack.getCount() <= 2),
+                "Crab should drop 1 raw crab or 1-2 crab shells");
+    }
+
+    static void crabCooking(GameTestHelper test) {
+        checkCooking(test, "cooked_crab", PetRegistry.RAW_CRAB.get(), PetRegistry.COOKED_CRAB.get(), 2, 5);
+        test.succeed();
+    }
+
+    private static void checkCooking(GameTestHelper test, String id, Item raw, Item cooked, int rawFood, int cookedFood) {
+        var level = test.getLevel();
+        var rawStack = new ItemStack(raw);
+        var food = rawStack.get(DataComponents.FOOD);
+        var cookedProperties = new ItemStack(cooked).get(DataComponents.FOOD);
+        assertTrue(test, food != null && food.nutrition() == rawFood && cookedProperties != null
+                && cookedProperties.nutrition() == cookedFood, "Meat is missing the expected food components: " + id);
+        var input = new SingleRecipeInput(rawStack);
+        for (String suffix : new String[]{"", "_from_smoking", "_from_campfire_cooking"}) {
+            var recipe = PetTestPlatform.recipe(level, id + suffix);
+            assertTrue(test, recipe instanceof AbstractCookingRecipe cooking && cooking.matches(input, level)
+                    && ItemStack.matches(cooking.assemble(input, level.registryAccess()), new ItemStack(cooked)),
+                    "Cooking recipe did not turn raw meat into the correct food: " + id + suffix);
+        }
+    }
+
+    static void crabArmor(GameTestHelper test) {
+        checkArmor(test, "crab_helmet", PetRegistry.CRAB_HELMET.get(), EquipmentSlot.HEAD, 2, 132, "###", "# #");
+        checkArmor(test, "crab_chestplate", PetRegistry.CRAB_CHESTPLATE.get(), EquipmentSlot.CHEST, 5, 192, "# #", "###", "###");
+        checkArmor(test, "crab_leggings", PetRegistry.CRAB_LEGGINGS.get(), EquipmentSlot.LEGS, 4, 180, "###", "# #", "# #");
+        checkArmor(test, "crab_boots", PetRegistry.CRAB_BOOTS.get(), EquipmentSlot.FEET, 1, 156, "# #", "# #");
+        test.succeed();
+    }
+
+    private static void checkArmor(GameTestHelper test, String id, Item item, EquipmentSlot slot, int defense,
+                                   int durability, String... pattern) {
+        var level = test.getLevel();
+        var shell = new ItemStack(PetRegistry.CRAB_SHELL.get());
+        var grid = new ArrayList<ItemStack>();
+        for (String row : pattern) {
+            for (int x = 0; x < row.length(); x++) {
+                grid.add(row.charAt(x) == '#' ? shell.copy() : ItemStack.EMPTY);
+            }
+        }
+        var input = CraftingInput.of(pattern[0].length(), pattern.length, grid);
+        var expected = new ItemStack(item);
+        var recipe = PetTestPlatform.recipe(level, id);
+        assertTrue(test, recipe instanceof ShapedRecipe shaped && shaped.matches(input, level)
+                && ItemStack.matches(shaped.assemble(input, level.registryAccess()), expected), "Invalid armor recipe: " + id);
+        var player = test.makeMockPlayer(GameType.SURVIVAL);
+        assertTrue(test, player.getEquipmentSlotForItem(expected) == slot && expected.getMaxDamage() == durability,
+                "Incorrect armor slot or durability: " + id);
+        assertTrue(test, PetTestPlatform.canRepair(expected, shell)
+                && !PetTestPlatform.canRepair(expected, new ItemStack(Items.IRON_INGOT)), "Incorrect repair material: " + id);
+        double[] armor = {0};
+        expected.forEachModifier(slot, (attribute, modifier) -> {
+            if (attribute.equals(Attributes.ARMOR)) armor[0] += modifier.amount();
+        });
+        assertTrue(test, armor[0] == defense, "Incorrect armor protection: " + id);
+    }
 
     private static TrailPet spawn(GameTestHelper test, PetSpecies species, int x) {
         return test.spawn(PetRegistry.of(species).type().get(), new BlockPos(x, 2, 3));

@@ -6,6 +6,13 @@ const legacyRecipes = 'src/compat/1.21.1/resources/data/crittertrail';
 const modernRecipes = 'src/compat/1.21.2/resources/data/crittertrail';
 const id = path => `crittertrail:${path}`;
 const vanilla = path => `minecraft:${path}`;
+const lootItem = (name, max, weight = 1) => ({ type:'minecraft:item', name:id(name), weight,
+  functions:[{function:'minecraft:set_count',count:{type:'minecraft:uniform',min:1,max}}] });
+const drops = {
+  crab: [lootItem('raw_crab', 1, 3), lootItem('crab_shell', 2, 2)],
+  hamster: [lootItem('foraged_seeds', 2)],
+  snake: [lootItem('sandband_scale', 2)],
+};
 function save(path, object, outputRoot = root) {
   const file = `${outputRoot}/${path}.json`;
   mkdirSync(dirname(file), {recursive:true});
@@ -28,19 +35,52 @@ for (const [name, entry] of Object.entries(species)) {
   const [minCount, maxCount] = entry.count;
   save(`neoforge/biome_modifier/${name}_spawn`,{type:'neoforge:add_spawns', biomes:`#${id(name+'_habitat')}`,
     spawners:{type:id(name),weight:entry.weight,minCount,maxCount}});
-  save(`loot_table/entities/${name}`, {type:'minecraft:entity',pools:[]});
+  save(`loot_table/entities/${name}`, {type:'minecraft:entity',
+    pools:drops[name] ? [{rolls:1,entries:drops[name]}] : []});
   for (const [name, count, ...ingredients] of entry.recipes) {
-    const recipe = { type:'minecraft:crafting_shapeless', category:'misc',
-      result:{id:id(name),count} };
-    save(`recipe/${name}`, {...recipe, ingredients:ingredients.map(item=>({item:vanilla(item)}))},
-      legacyRecipes);
-    save(`recipe/${name}`, {...recipe, ingredients:ingredients.map(vanilla)},
-      modernRecipes);
-    // The first distinctive ingredient reveals this recipe in the recipe book.
     const triggerItem = ingredients.find(item=>item!=='bowl');
-    save(`advancement/recipes/misc/${name}`, { parent:'minecraft:recipes/root',
-      criteria:{ has_ingredient:{trigger:'minecraft:inventory_changed',conditions:{items:[{items:vanilla(triggerItem)}]}},
-        has_recipe:{trigger:'minecraft:recipe_unlocked',conditions:{recipe:id(name)}} },
-      requirements:[['has_ingredient','has_recipe']], rewards:{recipes:[id(name)]} });
+    shapeless(name, name, count, ingredients.map(vanilla), vanilla(triggerItem));
   }
+}
+
+function shapeless(name, result, count, ingredients, triggerItem) {
+  const recipe = {type:'minecraft:crafting_shapeless', category:'misc', result:{id:id(result),count}};
+  save(`recipe/${name}`, {...recipe, ingredients:ingredients.map(item=>({item}))}, legacyRecipes);
+  save(`recipe/${name}`, {...recipe, ingredients}, modernRecipes);
+  unlock(name, triggerItem);
+}
+
+shapeless('seed_cluster_from_foraged_seeds', 'seed_cluster', 2, [id('foraged_seeds')], id('foraged_seeds'));
+shapeless('rattle_rope_from_sandband_scale', 'rattle_rope', 1,
+  [id('sandband_scale'), vanilla('string'), vanilla('bamboo')], id('sandband_scale'));
+
+function unlock(name, triggerItem, category = 'misc') {
+  save(`advancement/recipes/${category}/${name}`, { parent:'minecraft:recipes/root',
+    criteria:{ has_ingredient:{trigger:'minecraft:inventory_changed',conditions:{items:[{items:triggerItem}]}},
+      has_recipe:{trigger:'minecraft:recipe_unlocked',conditions:{recipe:id(name)}} },
+    requirements:[['has_ingredient','has_recipe']], rewards:{recipes:[id(name)]} });
+}
+
+for (const meat of ['crab']) {
+  const ingredient = id(`raw_${meat}`);
+  for (const [method, time] of [['smelting',200], ['smoking',100], ['campfire_cooking',600]]) {
+    const result = `cooked_${meat}`;
+    const name = method === 'smelting' ? result : `${result}_from_${method}`;
+    const recipe = { type:vanilla(method), category:'food', cookingtime:time, experience:0.35, result:{id:id(result)} };
+    save(`recipe/${name}`, {...recipe, ingredient:{item:ingredient}}, legacyRecipes);
+    save(`recipe/${name}`, {...recipe, ingredient}, modernRecipes);
+    unlock(name, ingredient, 'food');
+  }
+}
+
+const shell = id('crab_shell');
+save('tags/item/repairs_crab_armor', {replace:false,values:[shell]});
+for (const [piece, pattern] of Object.entries({
+  helmet:['###','# #'], chestplate:['# #','###','###'], leggings:['###','# #','# #'], boots:['# #','# #'],
+})) {
+  const name = `crab_${piece}`;
+  const recipe = { type:'minecraft:crafting_shaped', category:'equipment', pattern, result:{id:id(name)} };
+  save(`recipe/${name}`, {...recipe, key:{'#':{item:shell}}}, legacyRecipes);
+  save(`recipe/${name}`, {...recipe, key:{'#':shell}}, modernRecipes);
+  unlock(name, shell, 'combat');
 }

@@ -81,6 +81,13 @@ public final class TrailPet extends PetEntityBase {
     }
 
     public PetSpecies species() { return species; }
+
+    @Override
+    public void die(DamageSource source) {
+        if (!species.allowsDeathRewards()) skipDropExperience();
+        super.die(source);
+    }
+
     public int bondXp() { return entityData.get(BOND_XP); }
     public int bondLevel() { return Bond.level(bondXp()); }
     public float playProgress(float partialTick) { return Mth.clamp((tickCount + partialTick - lastPlayTick) / 24F, 0F, 1F); }

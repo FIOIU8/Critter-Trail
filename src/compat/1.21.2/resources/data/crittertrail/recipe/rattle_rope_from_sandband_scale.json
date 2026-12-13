@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "result": {
+    "id": "crittertrail:rattle_rope",
+    "count": 1
+  },
+  "ingredients": [
+    "crittertrail:sandband_scale",
+    "minecraft:string",
+    "minecraft:bamboo"
+  ]
+}

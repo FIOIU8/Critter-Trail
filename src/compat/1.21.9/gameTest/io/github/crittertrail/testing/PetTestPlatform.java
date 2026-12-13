@@ -8,6 +8,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.biome.Biome;
 
 /** Version-specific queries used by the shared server tests. */
@@ -28,7 +29,15 @@ final class PetTestPlatform {
     }
 
     static boolean hasRecipe(ServerLevel level, String path) {
-        return level.getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, PetCompat.id(path))).isPresent();
+        return recipe(level, path) != null;
+    }
+
+    static Recipe<?> recipe(ServerLevel level, String path) {
+        return level.getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, PetCompat.id(path))).map(holder -> holder.value()).orElse(null);
+    }
+
+    static boolean canRepair(ItemStack armor, ItemStack material) {
+        return armor.isValidRepairItem(material);
     }
 
     static ItemStack craftingRemainder(ItemStack stack) {

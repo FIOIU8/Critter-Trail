@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0.35,
+  "result": {
+    "id": "crittertrail:cooked_crab"
+  },
+  "ingredient": "crittertrail:raw_crab"
+}

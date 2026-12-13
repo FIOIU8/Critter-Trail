@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "cookingtime": 100,
+  "experience": 0.35,
+  "result": {
+    "id": "crittertrail:cooked_crab"
+  },
+  "ingredient": {
+    "item": "crittertrail:raw_crab"
+  }
+}

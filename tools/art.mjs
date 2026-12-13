@@ -102,6 +102,58 @@ for (const [id, rows] of Object.entries(icons)) {
   json(`${assets}/models/item/${id}.json`,{ parent:'minecraft:item/generated', textures:{layer0:`crittertrail:item/${id}`} });
   json(`${itemDefinitions}/${id}.json`, { model: { type: 'minecraft:model', model: `crittertrail:item/${id}` } });
 }
+
+// Paint the outer and inner vanilla humanoid armor UVs without borrowing vanilla textures.
+function shellArmor(inner) {
+  const pixels = new Uint8Array(64 * 32 * 4);
+  const palette = ['59313a', '923b39', 'c44d40', 'e66f4c', 'ffc47e'];
+  const box = (u, v, w, h, d, paint) => {
+    const faces = [
+      ['right',u,v+d,d,h], ['front',u+d,v+d,w,h], ['left',u+d+w,v+d,d,h],
+      ['back',u+2*d+w,v+d,w,h], ['top',u+d,v,w,d], ['bottom',u+d+w,v,w,d],
+    ];
+    for (const [face, x0, y0, width, height] of faces) {
+      for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+        const shade = paint(face, x, y, width, height);
+        if (shade != null) pixels.set([...rgb(palette[shade]), 255], ((y0+y)*64+x0+x)*4);
+      }
+    }
+  };
+  const plate = (face, x, y, w, h, rings) => {
+    if (face === 'bottom') return 1;
+    if (y === 0 || rings.includes(y)) return x === 0 || x === w-1 ? 1 : 4;
+    if (y === h-1) return 0;
+    if (x === 0 || x === w-1) return 1;
+    return face !== 'back' && (x+y)%4 === 0 ? 3 : 2;
+  };
+  if (inner) {
+    box(16,16,8,12,4,(f,x,y,w,h) => f === 'bottom' || y < 8 ? null : plate(f,x,y,w,h,[8]));
+    box(0,16,4,12,4,(f,x,y,w,h) => f === 'bottom' || (f !== 'top' && y > 8) ? null : plate(f,x,y,w,h,[4,7]));
+  } else {
+    box(0,0,8,8,8,(f,x,y,w,h) => {
+      if (f === 'bottom' || (f === 'front' && y >= 4 && x >= 2 && x <= 5)) return null;
+      if (f === 'front' && y === 3 && (x === 1 || x === 6)) return 4;
+      return plate(f,x,y,w,h,[2]);
+    });
+    box(16,16,8,12,4,(f,x,y,w,h) => plate(f,x,y,w,h,[3,6,9]));
+    box(40,16,4,12,4,(f,x,y,w,h) => f !== 'top' && (f === 'bottom' || y > 6) ? null : plate(f,x,y,w,h,[1,5]));
+    box(0,16,4,12,4,(f,x,y,w,h) => f === 'top' || (f !== 'bottom' && y < 7) ? null : plate(f,x,y,w,h,[7,10]));
+  }
+  return pixels;
+}
+const legacyArmorAssets = 'src/compat/1.21.1/resources/assets/crittertrail';
+const firstEquipmentAssets = 'src/compat/1.21.2/resources/assets/crittertrail';
+for (const [layer, type] of ['humanoid', 'humanoid_leggings'].entries()) {
+  const pixels = shellArmor(layer === 1);
+  png(`${legacyArmorAssets}/textures/models/armor/crab_shell_layer_${layer+1}.png`,64,32,pixels);
+  png(`${firstEquipmentAssets}/textures/entity/equipment/${type}/crab_shell.png`,64,32,pixels);
+}
+const shellLayers = { layers: {
+  humanoid: [{ texture: 'crittertrail:crab_shell' }],
+  humanoid_leggings: [{ texture: 'crittertrail:crab_shell' }],
+} };
+json(`${firstEquipmentAssets}/models/equipment/crab_shell.json`,shellLayers);
+json(`${modernAssets}/equipment/crab_shell.json`,shellLayers);
 png(`${assets}/textures/mob_effect/neurovenom.png`,18,18,icon(venomIcon,1,18));
 // The 1.21.4 item definitions own tinting; reuse the gameplay registry's egg palette.
 const speciesSource = readFileSync('src/main/java/io/github/crittertrail/PetSpecies.java', 'utf8');

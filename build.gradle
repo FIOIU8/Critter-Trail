@@ -50,6 +50,9 @@ tasks.named('jar', Jar).configure {
 
 sourceSets {
     main.java.srcDir("src/compat/${target.compat}/java")
+    if (!baseline && !target.modern) {
+        main.java.srcDir(minecraftTarget == '1.21.4' ? 'src/compat/1.21.4/java' : 'src/compat/shell-armor-1.21.2/java')
+    }
     if (target.eggApi) main.java.srcDir("src/compat/${target.eggApi}/java")
     if (!baseline) main.java.srcDir('src/compat/render-state/java')
     if (target.compat != '1.21.11') main.java.srcDir('src/compat/resource-location/java')

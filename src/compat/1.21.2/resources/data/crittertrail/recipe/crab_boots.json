@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "# #",
+    "# #"
+  ],
+  "result": {
+    "id": "crittertrail:crab_boots"
+  },
+  "key": {
+    "#": "crittertrail:crab_shell"
+  }
+}
