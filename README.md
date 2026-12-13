@@ -6,7 +6,7 @@ By **FIOIU8**
 
 Critter Trail adds five pets to Minecraft survival: crabs, deer, hamsters, chameleons, and sandband snakes. Each has original pixel art, a custom model and animations, and its own food and toy. Pets do not need regular feeding to survive. No additional mods are required.
 
-![Crab, deer, and hamster in Minecraft](docs/pets-in-game.png)
+![In-game group photo: a crab, deer, hamster, chameleon, and sandband snake along a forest trail](docs/pets-in-game.png)
 
 ## Installation and multiplayer
 
@@ -69,15 +69,19 @@ Arrange crab shells in a crafting table using the standard armor patterns.
 
 Repair any piece at an anvil using crab shells.
 
+![Full crab shell armor beside an anvil, with a crab shell and raw and cooked crab meat in item frames](docs/crab-armor-in-game.png)
+
 ## Chameleon camouflage
 
 Wild and tamed chameleons gradually blend into the block beneath them. They turn green on grass, yellow on sand, and gray on stone, and can match colored wool. Grass and foliage colors vary by biome; in water, a chameleon takes on the local water color. Ask one to stay, then swap the block beneath it to see the transition.
 
-![Chameleons on blue wool, grass, and red wool](docs/chameleon-in-game.png)
+![Three chameleons matching red wool, grass, and blue wool](docs/chameleon-in-game.png)
 
 ## Sandband snakes and venom
 
 The sandband snake is a fictional species, not a depiction of any real snake. It has dark bands over a sandy back.
+
+![Close-up of a sandband snake on red sand](docs/snake-in-game.png)
 
 - **Wild snakes:** Adult wild snakes hiss when players get too close, then bite at close range. Back away when you hear a hiss. Sneak or hold an Egg Morsel to approach safely. Tamed snakes do not attack players on their own, and wild snakes do not bite in Peaceful difficulty.
 - **Collecting and brewing:** Sneak and use a glass bottle on an adult snake you own to get Bottled Snake Venom. Each snake takes two minutes to replenish its venom, even if you log out and back in. Brew it with an Awkward Potion to make a Potion of Snake Venom. Redstone extends the duration; gunpowder and dragon's breath work as they do with vanilla potions.
