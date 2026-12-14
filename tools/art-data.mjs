@@ -10,6 +10,9 @@ const palette = Object.fromEntries(Object.entries({
   hoof:'47373a', antler:'a88a6d', antlerTip:'c4a487', ear:'cf8d7f',
   scales:'e6e6e6', crest:'c2c2c2', pads:'b5b5b5', turret:'ebebeb',
   golden:'db9a56', goldTop:'ecb276', biscuit:'fff0cb', paws:'dca18e', pink:'d87c83',
+  rust:'bb5a36', ring:'ec9361', mask:'f8e6c7', umber:'4d302d', shrew:'6c6a57', moss:'63825a', dew:'a5dba5',
+  sand:'d6a074', belly:'f3d5ab', clay:'a84738', ember:'f2a056', frost:'d5e2e9', slate:'475367', ice:'a5bacb',
+  badgerStripe:'687b93', badgerIris:'4c91a5', badgerPupil:'131d2a', badgerGlint:'e5ffff',
 }).map(([key, hex]) => [key, rgb(hex)]));
 const box = (x,y,z,w,h,d,mat,detail = '') => ({x,y,z,w,h,d,mat,detail});
 const part = (parent, name, pivot, boxes = [], rotation = [0,0,0]) => ({ parent, name, pivot, boxes, rotation });
@@ -111,7 +114,50 @@ for (const [i,w] of linkWidths.entries()) {
     [box(-w/2+.012*i,.95-h,-.86, w,h,5,'dune','snake_scales')], [0,tilt,0]));
 }
 
-export const models = { crab, deer, hamster, chameleon, snake };
+const red_panda = [
+  part('root','body',[0,16.5,0],[box(-4.5,-3,-5,9,7,11,'rust','dark_belly')]),
+  part('body','head',[0,-1,-4.4],[box(-4,-4,-5,8,7,6,'rust','panda_face'),
+    box(-2,-.5,-6.5,4,3,2,'mask'),box(-1,0,-7.15,2,1,1,'umber')]),
+  part('body','tail',[0,-.9,5.2],[box(-2.5,-2.5,0,5,5,9,'rust','tail_ring')],[-.20,0,0]),
+  part('tail','tail_tip',[0,0,8.8],[box(-2,-2,0,4,4,6,'rust','tail_ring'),box(-1.5,-1.5,5.8,3,3,2,'umber')],[-.26,0,0]),
+];
+const dewback_shrew = [
+  part('root','body',[0,20.5,0],[box(-3,-2,-3.5,6,4,7,'shrew'),box(-2.5,-3,-3,5,2,6,'moss','dew_dots')]),
+  part('body','head',[0,0,-3.2],[box(-2,-2,-2.5,4,4,3,'shrew','small_face'),
+    box(-1.5,-.6,-4.4,3,2,2,'shrew'),box(-.5,.1,-5.1,1,1,1,'pink')]),
+  part('body','tail',[0,.75,3.2],[box(-.5,-.5,0,1,1,6,'shrew')],[-.16,0,0]),
+];
+const kilncrest_jerboa = [
+  part('root','body',[0,16.5,0],[box(-2.5,-3,-2.5,5,6,5,'sand'),box(-2,-1.5,-3.2,4,4,1,'belly')]),
+  part('body','head',[0,-3.5,-1.5],[box(-2.5,-3.5,-3,5,5,4,'sand','small_face'),
+    box(-1.5,-1,-4,3,2,1,'belly'),box(-.5,-.7,-4.7,1,1,1,'umber'),
+    box(-1.5,-4.5,-2.2,3,2,3,'clay','embers'),box(-.5,-5.5,-1.6,1,1,2,'clay','embers')]),
+  part('body','tail',[0,1.5,2],[box(-.5,-.5,0,1,1,9,'sand')],[.21,0,0]),
+  part('tail','tail_tip',[0,0,8.5],[box(-1,-1,0,2,2,3,'clay')],[-.39,0,0]),
+];
+const frostclaw_badger = [
+  part('root','body',[0,17.5,0],[box(-5,-3.5,-5.5,10,7,12,'frost','slate_belly'),box(-4,-2,6,8,5,2,'ice')]),
+  part('body','head',[0,-.25,-4.5],[box(-3.5,-3.5,-4.75,7,6,6,'frost','badger_face'),
+    box(-2.05,-.24,-6.15,4,3,2,'frost','badger_muzzle'),box(-1,.25,-6.85,2,1,1,'slate','badger_nose')]),
+  part('body','tail',[0,-.75,7.25],[box(-1.5,-1.5,0,3,3,3,'ice')],[-.55,0,0]),
+];
+for (const [s, sign] of sides) {
+  red_panda.push(part('head',`ear_${s}`,[sign*2.85,-3.5,-.85],[box(-1.5,-2,-.5,3,3,2,'mask','dark_ear')],[0,0,sign*.23]));
+  red_panda.push(part('body',`fore_${s}`,[sign*2.9,1.5,-3.6],[box(-1.5,0,-1.8,3,6,3,'umber')]));
+  red_panda.push(part('body',`hind_${s}`,[sign*2.9,1.5,3.55],[box(-1.5,0,-1.65,3,6,3,'umber')]));
+  dewback_shrew.push(part('head',`ear_${s}`,[sign*1.7,-1.35,-.4],[box(-.75,-1.25,-.5,2,2,1,'moss')],[0,0,sign*.43]));
+  dewback_shrew.push(part('body',`fore_${s}`,[sign*2,1.5,-2.4],[box(-.75,0,-.8,2,2,2,'shrew')]));
+  dewback_shrew.push(part('body',`hind_${s}`,[sign*2,1.5,2.25],[box(-.75,0,-.8,2,2,2,'shrew')]));
+  kilncrest_jerboa.push(part('head',`ear_${s}`,[sign*2,-2.1,.1],[box(-.75,-6,-.6,2,6,2,'sand','dark_ear')],[-.21,0,sign*.23]));
+  kilncrest_jerboa.push(part('body',`fore_${s}`,[sign*2.1,-.45,-2],[box(-.65,0,-1,1,3,2,'sand')],[-.5,0,0]));
+  kilncrest_jerboa.push(part('body',`hind_${s}`,[sign*2,1.5,1.15],[box(-1.2,-.55,-1.16,2,4,2,'sand')]));
+  kilncrest_jerboa.push(part(`hind_${s}`,`shin_${s}`,[0,3,0],[box(-.85,-.32,-.8,2,3,2,'sand')]));
+  kilncrest_jerboa.push(part(`shin_${s}`,`foot_${s}`,[0,3,0],[box(-1,0,-2.65,2,1,3,'belly','jerboa_toes')]));
+  frostclaw_badger.push(part('head',`ear_${s}`,[sign*2.7,-2.8,0],[box(-1,-1.2,-.55,2,2,2,'slate','badger_ear')]));
+  frostclaw_badger.push(part('body',`fore_${s}`,[sign*3.35,1.6,-3.6],[box(-1.5,0,-1.8,3,4,3,'slate'),box(-2,2.9,-3.2,4,2,3,'ice','claws')]));
+  frostclaw_badger.push(part('body',`hind_${s}`,[sign*3.4,1.6,3.7],[box(-1.5,0,-1.8,3,4,3,'slate'),box(-1.5,2.9,-2.55,3,2,2,'ice')]));
+}
+export const models = { crab, deer, hamster, chameleon, snake, red_panda, dewback_shrew, kilncrest_jerboa, frostclaw_badger };
 
 export function paintModelPixel(u, v, w, h, material, side, detail, x, y) {
   const base = palette[material];
@@ -124,6 +170,34 @@ export function paintModelPixel(u, v, w, h, material, side, detail, x, y) {
       if ((x===2 || x===w-3) && (y===3 || y===4)) color=shade(base,24);
     } else if (y===0) color=shade(base,18);
   }
+  if (detail === 'tail_ring' && side !== 'front' && side !== 'back'
+      && (side === 'left' || side === 'right' ? x : y)%4<2) color=shade(palette.ring, grain-4);
+  if (detail === 'dark_belly' && side !== 'top' && y>=h-2) color=shade(palette.umber, grain);
+  if (detail === 'slate_belly' && side !== 'top' && y>=h-2) color=shade(palette.slate, 15+grain);
+  if (detail === 'dark_ear' && side === 'front' && y>0 && x===1) color=palette.umber;
+  if (detail === 'panda_face' && side === 'front') {
+    if ((x<2 || x>=w-2) && y>0) color=y===3 && (x===1 || x===w-2)?palette.eye:palette.mask;
+  }
+  if (detail === 'dew_dots' && side === 'top' && (x+2*y)%5===0) color=palette.dew;
+  if (detail === 'small_face' && (side==='front' && y===1 && (x===0 || x===w-1)
+      || (side==='left' || side==='right') && x===1 && y===1)) color=palette.eye;
+  if (detail === 'embers' && (x+y)%3===0 && (side==='front' || side==='top')) color=palette.ember;
+  if (detail === 'jerboa_toes' && side==='front') color=shade(base, x===0?-24:-10);
+  if (detail === 'badger_face') {
+    const ink = {s:palette.badgerStripe,b:palette.badgerIris,i:palette.badgerPupil,g:palette.badgerGlint};
+    if (side==='front') {
+      const mask = ['.s...s.','sig.gis','sib.bis','ss...ss','s.....s','.......'];
+      color = ink[mask[y][x]] ?? color;
+    } else if (side==='left' || side==='right') {
+      const fromSnout = side==='left'?w-1-x:x;
+      const mask = ['.sss..','giss..','bisss.','sss...','s.....','......'];
+      color = ink[mask[y][fromSnout]] ?? color;
+    } else if (side==='top' && (x===1 || x===w-2)) color=shade(palette.badgerStripe, 21+grain);
+  }
+  if (detail === 'badger_ear' && side==='front' && y===1) color=palette.ice;
+  if (detail === 'badger_muzzle' && side==='front' && (y===1 && (x===0 || x===w-1) || y===h-1 && x===1)) color=palette.badgerStripe;
+  if (detail === 'badger_nose' && side==='top' && x===0) color=palette.badgerStripe;
+  if (detail === 'claws' && side==='front' && x%2===0) color=palette.frost;
   if (detail === 'spots' && (side==='left' || side==='right') && y>0 && y<5 && (x+2*y)%4===1) color=palette.cream;
   if (detail === 'deer_face' && ((side === 'front' && (x===0 || x===5)) ||
       (side === 'left' && x===1) || (side === 'right' && x===w-2))) {
@@ -171,6 +245,19 @@ export function paintModelPixel(u, v, w, h, material, side, detail, x, y) {
 }
 
 export const icons = {
+  bamboo_berry_bite: ['......KGK','.....KGxK','..KKKGxK','.KRRKGK','KRSRRK','KRRPK','.KKK'],
+  bamboo_fruit_bowl: ['.....KGK','..KKKGxK','.KRSRGWK','KGRWWWGGK','KXXSSSXXK','.KXXXXXK','..KKKKK'],
+  bamboo_spinner: ['.....KGGK','....KGxK','..KKGWK','.KGGxKK','KGxKKGK','KKKKGxK','..KGxK','..KKK'],
+  dew_sugar_seed: ['...KCK','..KCWCK','.KCWGCK','KCGGCK','KGGxK','.KxK','..K'],
+  berry_grain_bowl: ['....KK.K','..KRSKKRK','.KRPSSWPK','KWWSSSWWK','KXXSSSXXK','.KXXXXXK','..KKKKK'],
+  moss_puff: ['...KKKK','..KGCCGK','.KGWGxGGK','KxCGGxCGK','KGxGGxGGK','.KxGxxGK','..KKKKK'],
+  toasted_seeds: ['..KSK...K','.KSWK.KSK','KXSK.KSXK','KXKK.KXK','.KXKKXK','..KKKK'],
+  melon_root_platter: ['...KRRK','..KRSRGK','.KGGKRRRK','KGPXRWRGK','KXXSSSXXK','.KXXXXXK','..KKKKK'],
+  clay_rattle: ['..KRRK','..KRSRK','.KRRXRRK','.KRRRRK','..KXKK','..KSK','..KXK','..KKK'],
+  snowberry_crunch: ['....KCK','...KCWCK','..KCRWCK','.KCPRCCK','KCRPCCK','KCCCCK','.KKKK'],
+  winter_fruit_platter: ['..KRRK.K','..KRRGKKGK','.KRRWWSSK','KWCWWWWSCK','KBBBCCCBBK','.KBBBBBBK','..KKKKKK'],
+  spruce_roller: ['...KKKKK','..KXXSSXK','.KXXKSXSK','KXKKXKXSK','KXSKKKXK','.KXXSSXK','..KKKKK'],
+  kiln_crest_chip: ['..KRRK','..KRSRK','.KRSXRK','KRSXRRK','KXRRXK','.KXXK','..KK'],
   raw_crab: ['........KKK','......KKPPK','....KKPWWPK','...KPWWPPK','..KPPWWPK','.KPPWWPK','KPPWPPK','KSPPPK','.KKKK'],
   cooked_crab: ['........KKK','......KKRRK','....KKRSSRK','...KRSWWRK','..KRSWSRK','.KRSWSRK','KRSRSRK','KARRRK','.KKKK'],
   crab_shell: ['...KKKKK','..KSSSSAK','.KSAARAAAK','KSAARRAAARK','KAARRARAARK','.KARARARK','..KKAKKK','...KKK'],

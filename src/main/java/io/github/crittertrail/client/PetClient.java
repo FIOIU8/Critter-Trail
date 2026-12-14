@@ -28,6 +28,10 @@ public final class PetClient {
                 case HAMSTER -> PetMeshes::hamster;
                 case CHAMELEON -> PetMeshes::chameleon;
                 case SNAKE -> PetMeshes::snake;
+                case RED_PANDA -> PetMeshes::red_panda;
+                case DEWBACK_SHREW -> PetMeshes::dewback_shrew;
+                case KILNCREST_JERBOA -> PetMeshes::kilncrest_jerboa;
+                case FROSTCLAW_BADGER -> PetMeshes::frostclaw_badger;
             });
         }
     }

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "result": {
+    "id": "crittertrail:clay_rattle",
+    "count": 1
+  },
+  "ingredients": [
+    "minecraft:brick",
+    "minecraft:stick",
+    "minecraft:string"
+  ]
+}

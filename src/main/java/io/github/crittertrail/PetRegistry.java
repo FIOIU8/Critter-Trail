@@ -31,6 +31,7 @@ public final class PetRegistry {
     public static final DeferredItem<Item> CRAB_SHELL = ITEMS.registerSimpleItem(CrabArmor.MATERIAL);
     public static final DeferredItem<Item> FORAGED_SEEDS = ITEMS.registerSimpleItem("foraged_seeds");
     public static final DeferredItem<Item> SANDBAND_SCALE = ITEMS.registerSimpleItem("sandband_scale");
+    public static final DeferredItem<Item> KILN_CREST_CHIP = ITEMS.registerSimpleItem("kiln_crest_chip");
     public static final DeferredItem<Item> CRAB_HELMET = armor(CrabArmor.HELMET);
     public static final DeferredItem<Item> CRAB_CHESTPLATE = armor(CrabArmor.CHESTPLATE);
     public static final DeferredItem<Item> CRAB_LEGGINGS = armor(CrabArmor.LEGGINGS);
@@ -62,7 +63,7 @@ public final class PetRegistry {
                         output.accept(pet.egg().get());
                     }
                     output.accept(SNAKE_VENOM.get());
-                    for (var item : List.of(RAW_CRAB, COOKED_CRAB, CRAB_SHELL, FORAGED_SEEDS, SANDBAND_SCALE,
+                    for (var item : List.of(RAW_CRAB, COOKED_CRAB, CRAB_SHELL, FORAGED_SEEDS, SANDBAND_SCALE, KILN_CREST_CHIP,
                             CRAB_HELMET, CRAB_CHESTPLATE, CRAB_LEGGINGS, CRAB_BOOTS)) {
                         output.accept(item.get());
                     }

@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#crittertrail:red_panda_habitat",
+  "spawners": {
+    "type": "crittertrail:red_panda",
+    "weight": 5,
+    "minCount": 1,
+    "maxCount": 2
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#crittertrail:dewback_shrew_habitat",
+  "spawners": {
+    "type": "crittertrail:dewback_shrew",
+    "weight": 7,
+    "minCount": 1,
+    "maxCount": 3
+  }
+}

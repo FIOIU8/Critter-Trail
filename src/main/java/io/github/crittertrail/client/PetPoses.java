@@ -7,6 +7,9 @@ import net.minecraft.util.Mth;
 /** Pet poses shared between renderer APIs. All inputs are for the current render only. */
 final class PetPoses {
     private static final String[] SIDES = {"l", "r"};
+    private static final float JERBOA_STANCE = .60F;
+    private static final float JERBOA_LEG_SEGMENT = 3F; // Matches the thigh and shin pivots in the mesh.
+    private static final float JERBOA_ANKLE_Y = 23F;
     private final PetSpecies species;
     private final ModelPart root;
     private final ModelPart body;
@@ -32,7 +35,80 @@ final class PetPoses {
             case CHAMELEON -> chameleon(stride, gait, age, yaw, pitch, play, bounce, sitting);
             case SNAKE -> snake(stride, gait, age, yaw, pitch, play, sitting,
                     Mth.sin(Mth.PI * warningProgress), Mth.sin(Mth.PI * strikeProgress));
+            case KILNCREST_JERBOA -> jerboa(stride, gait, age, yaw, pitch, play, bounce, sitting);
+            case RED_PANDA, DEWBACK_SHREW, FROSTCLAW_BADGER ->
+                    newCompanion(stride, gait, age, yaw, pitch, play, bounce, sitting);
         }
+    }
+
+    private void newCompanion(float stride, float gait, float age, float yaw, float pitch, float play, float bounce, boolean sitting) {
+        boolean shrew = species == PetSpecies.DEWBACK_SHREW;
+        boolean badger = species == PetSpecies.FROSTCLAW_BADGER;
+        float phase = stride * (shrew ? 1.35F : .83F);
+        float hop = Math.max(0, Mth.cos(phase)) * gait;
+        var head = body.getChild("head");
+        var tail = body.getChild("tail");
+        body.y += sitting ? 1.1F : -hop * .53F;
+        body.y -= play * .4F + Math.abs(bounce) * .26F;
+        body.xRot += sitting && species == PetSpecies.RED_PANDA ? -.16F : gait * Mth.sin(phase) * .035F;
+        head.yRot += yaw * (shrew ? .86F : .72F);
+        head.xRot += pitch + (badger ? play * .28F : -bounce * .23F);
+        tail.yRot += Mth.sin(age * (shrew ? .22F : .12F)) * (.12F + .2F * gait + .2F * play);
+        tail.xRot += sitting ? .19F : -.21F * hop;
+        if (species == PetSpecies.RED_PANDA) tail.getChild("tail_tip").yRot += Mth.sin(age * .13F - .45F) * .22F;
+        for (int side = 0; side < 2; side++) {
+            String id = SIDES[side];
+            float step = Mth.cos(phase + side * Mth.PI) * gait;
+            var fore = body.getChild("fore_" + id);
+            var hind = body.getChild("hind_" + id);
+            head.getChild("ear_" + id).zRot += Mth.sin(age * .14F + side * 2) * .075F + bounce * .14F;
+            fore.xRot += (sitting ? -.48F : step * (shrew ? .62F : .5F)) - play * (badger ? .35F : .19F);
+            hind.xRot += sitting ? .68F : -step * .51F;
+            if (badger) fore.xRot -= bounce * (side == 0 ? .7F : -.7F);
+        }
+    }
+
+    private void jerboa(float stride, float gait, float age, float yaw, float pitch, float play, float bounce, boolean sitting) {
+        float cycle = stride * .83F / Mth.TWO_PI;
+        float phase = cycle * Mth.TWO_PI;
+        body.y += sitting ? 1.6F : -.19F * Mth.cos(phase * 2) * gait;
+        body.y -= .42F * play;
+        body.x += .20F * Mth.sin(phase) * gait;
+        var head = body.getChild("head");
+        head.yRot += yaw * .78F;
+        head.xRot += pitch + .05F * Mth.sin(phase * 2 - .4F) * gait - .24F * bounce;
+        head.zRot += .05F * Mth.sin(phase - .35F) * gait;
+        var tail = body.getChild("tail");
+        tail.yRot += -.19F * Mth.sin(phase - .42F) * gait + .09F * Mth.sin(age * .11F);
+        tail.xRot += sitting ? -.28F : -.13F * play;
+        tail.getChild("tail_tip").yRot += -.16F * Mth.sin(phase - .9F) * gait + .16F * bounce;
+
+        for (int side = 0; side < 2; side++) {
+            String id = SIDES[side];
+            float footCycle = Mth.frac(cycle + .5F * side);
+            float foreSwing = Mth.cos(phase + side * Mth.PI) * gait;
+            body.getChild("fore_" + id).xRot += foreSwing * .22F - (sitting ? .26F : 0) - .52F * play;
+            head.getChild("ear_" + id).xRot += .075F * Mth.sin(phase * 2 - .6F) * gait + .25F * bounce;
+            head.getChild("ear_" + id).zRot += .08F * Mth.sin(age * .15F + side * 2);
+            var thigh = body.getChild("hind_" + id);
+            poseJerboaFoot(thigh, id, footCycle, gait);
+        }
+    }
+
+    private void poseJerboaFoot(ModelPart thigh, String side, float cycle, float gait) {
+        float swing = Math.max(0, (cycle - JERBOA_STANCE) / (1 - JERBOA_STANCE));
+        float lift = Mth.sin(Mth.PI * swing);
+        float reach = cycle < JERBOA_STANCE ? -1F + 2F * cycle / JERBOA_STANCE
+                : 1F - 2F * swing * swing * (3F - 2F * swing);
+        float z = -.35F + reach * 1.65F * gait;
+        float y = JERBOA_ANKLE_Y - body.y - thigh.y - 1.55F * gait * lift * lift;
+
+        // Solve for the ankle in model space; on stance it stays at ground height even as the body bobs.
+        float bend = 2F * (float)Math.acos(Mth.clamp((float)Math.hypot(y, z) / (2F * JERBOA_LEG_SEGMENT), 0, 1));
+        var shin = thigh.getChild("shin_" + side);
+        thigh.xRot = (float)Math.atan2(z, y) - bend * .5F;
+        shin.xRot = bend;
+        shin.getChild("foot_" + side).xRot = -(thigh.xRot + shin.xRot) - .14F * gait * Mth.sin(Mth.TWO_PI * swing) * lift;
     }
 
     private void crab(float stride, float gait, float age, float yaw, float play, float bounce, boolean sitting) {

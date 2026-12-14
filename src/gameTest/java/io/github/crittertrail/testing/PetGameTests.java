@@ -18,13 +18,16 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -38,10 +41,16 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.block.PowderSnowBlock;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityMobGriefingEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDestroyBlockEvent;
+import java.util.function.Consumer;
 
 final class PetGameTests {
     static void careAndOwnership(GameTestHelper test) {
@@ -153,6 +162,10 @@ final class PetGameTests {
                 case HAMSTER -> Biomes.PLAINS;
                 case CHAMELEON -> Biomes.JUNGLE;
                 case SNAKE -> Biomes.SAVANNA;
+                case RED_PANDA -> Biomes.BAMBOO_JUNGLE;
+                case DEWBACK_SHREW -> Biomes.SWAMP;
+                case KILNCREST_JERBOA -> Biomes.BADLANDS;
+                case FROSTCLAW_BADGER -> Biomes.SNOWY_PLAINS;
             };
             var entry = PetRegistry.of(species);
             var type = entry.type().get();
@@ -165,6 +178,8 @@ final class PetGameTests {
                         "Missing recipe: " + item);
             }
         }
+        checkShapelessDropRecipe(test, "clay_rattle_from_kiln_crest_chip", new ItemStack(PetRegistry.of(PetSpecies.KILNCREST_JERBOA).toy().get()),
+                PetRegistry.KILN_CREST_CHIP.get(), Items.STICK, Items.STRING);
         test.succeed();
     }
 
@@ -353,8 +368,10 @@ final class PetGameTests {
     static void protectedAnimalsNoRewards(GameTestHelper test) {
         var level = test.getLevel();
         var player = test.makeMockPlayer(GameType.SURVIVAL);
-        for (var species : List.of(PetSpecies.DEER, PetSpecies.CHAMELEON)) {
-            var pet = spawn(test, species, species == PetSpecies.DEER ? 3 : 6);
+        int x = 3;
+        for (var species : List.of(PetSpecies.DEER, PetSpecies.CHAMELEON, PetSpecies.RED_PANDA,
+                PetSpecies.DEWBACK_SHREW, PetSpecies.FROSTCLAW_BADGER)) {
+            var pet = spawn(test, species, x++);
             pet.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STICK));
             pet.setGuaranteedDrop(EquipmentSlot.MAINHAND);
             pet.setHealth(0.1F);
@@ -364,6 +381,189 @@ final class PetGameTests {
             assertTrue(test, level.getEntitiesOfClass(ItemEntity.class, area).isEmpty(), "Protected animal dropped an item: " + species);
             assertTrue(test, level.getEntitiesOfClass(ExperienceOrb.class, area).isEmpty(), "Protected animal dropped experience: " + species);
         }
+        test.succeed();
+    }
+
+    static void jerboaDeathRewards(GameTestHelper test) {
+        var level = test.getLevel();
+        var player = test.makeMockPlayer(GameType.SURVIVAL);
+        var specimen = spawn(test, PetSpecies.KILNCREST_JERBOA, 3);
+        var loot = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE,
+                PetCompat.id("entities/kilncrest_jerboa")));
+        var context = new LootParams.Builder(level).withParameter(LootContextParams.THIS_ENTITY, specimen)
+                .withParameter(LootContextParams.ORIGIN, specimen.position())
+                .withParameter(LootContextParams.DAMAGE_SOURCE, level.damageSources().playerAttack(player))
+                .withParameter(LootContextParams.LAST_DAMAGE_PLAYER, player).create(LootContextParamSets.ENTITY);
+        int hits = 0;
+        for (int i = 1; i <= 256; i++) {
+            var drops = loot.getRandomItems(context, i * 0x9e3779b9L);
+            if (drops.isEmpty()) continue;
+            assertTrue(test, drops.size() == 1 && drops.getFirst().is(PetRegistry.KILN_CREST_CHIP.get())
+                    && drops.getFirst().getCount() == 1, "Jerboa loot should be one optional crest chip");
+            hits++;
+        }
+        assertTrue(test, hits > 35 && hits < 95, "Jerboa crest chance was not approximately 25%: " + hits);
+        for (int mode = 0; mode < 3; mode++) {
+            var pet = spawn(test, PetSpecies.KILNCREST_JERBOA, 3 + mode * 2);
+            if (mode == 0) pet.setAge(-1000);
+            if (mode == 1) pet.tame(player);
+            pet.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STICK));
+            pet.setGuaranteedDrop(EquipmentSlot.MAINHAND);
+            if (mode == 2) {
+                pet.setHealth(0);
+                pet.die(level.damageSources().generic());
+            } else {
+                pet.setHealth(.1F);
+                player.attack(pet);
+            }
+            assertTrue(test, !pet.isAlive(), "Expected ineligible jerboa in mode " + mode + " to die");
+            var area = pet.getBoundingBox().inflate(1);
+            assertTrue(test, level.getEntitiesOfClass(ItemEntity.class, area).isEmpty(), "Ineligible jerboa dropped loot");
+            assertTrue(test, level.getEntitiesOfClass(ExperienceOrb.class, area).isEmpty(), "Jerboa dropped XP");
+        }
+        test.succeed();
+    }
+
+    private static void train(TrailPet pet, Player owner) {
+        pet.tame(owner);
+        var data = PetTestStorage.save(pet);
+        data.putInt("BondXp", 15);
+        PetTestStorage.load(pet, data);
+        owner.setShiftKeyDown(true);
+    }
+
+    static void redPandaScout(GameTestHelper test) {
+        TrailPet panda = spawn(test, PetSpecies.RED_PANDA, 3);
+        TrailPet searchEmpty = spawn(test, PetSpecies.RED_PANDA, 2);
+        var owner = test.makeMockPlayer(GameType.SURVIVAL);
+        train(panda, owner);
+        train(searchEmpty, owner);
+        var compass = new ItemStack(Items.COMPASS);
+        use(searchEmpty, owner, compass);
+        assertTrue(test, !searchEmpty.getLookControl().isLookingAtTarget() && PetTestStorage.save(searchEmpty).contains("AbilityReady"),
+                "Clear scout should succeed without looking at a target");
+        var nearer = test.spawn(EntityType.ZOMBIE, new BlockPos(5, 2, 3));
+        test.setBlock(new BlockPos(4, 2, 3), Blocks.STONE);
+        test.setBlock(new BlockPos(4, 3, 3), Blocks.STONE);
+        test.spawn(EntityType.SKELETON, new BlockPos(7, 2, 3));
+        use(panda, owner, compass);
+        assertTrue(test, panda.getLookControl().isLookingAtTarget() && panda.getLookControl().getWantedX() == nearer.getX()
+                && panda.getLookControl().getWantedZ() == nearer.getZ(), "Scout missed the nearer hostile mob behind a wall");
+        assertTrue(test, compass.getCount() == 1 && nearer.getTarget() == null, "Scouting consumed the compass or provoked the target");
+        nearer.discard();
+        use(searchEmpty, owner, compass);
+        assertTrue(test, !searchEmpty.getLookControl().isLookingAtTarget(), "Clear scout did not start cooldown");
+        test.succeed();
+    }
+
+    static void shrewTendsCrops(GameTestHelper test) {
+        var shrew = spawn(test, PetSpecies.DEWBACK_SHREW, 4);
+        var owner = test.makeMockPlayer(GameType.SURVIVAL);
+        train(shrew, owner);
+        shrew.setOrderedToSit(true);
+        var seeds = new ItemStack(Items.WHEAT_SEEDS, 3);
+        use(shrew, owner, seeds);
+        assertTrue(test, seeds.getCount() == 3, "Tending with no crops should not consume seeds");
+        List<BlockPos> plots = List.of(new BlockPos(4, 2, 3), new BlockPos(3, 2, 3), new BlockPos(5, 2, 3),
+                new BlockPos(4, 2, 2), new BlockPos(2, 2, 3));
+        List<CropBlock> crops = List.of((CropBlock) Blocks.WHEAT, (CropBlock) Blocks.CARROTS, (CropBlock) Blocks.POTATOES,
+                (CropBlock) Blocks.BEETROOTS, (CropBlock) Blocks.WHEAT);
+        for (int i = 0; i < plots.size(); i++) {
+            test.setBlock(plots.get(i).below(), Blocks.FARMLAND);
+            test.setBlock(plots.get(i), crops.get(i).getStateForAge(0));
+        }
+        Consumer<EntityMobGriefingEvent> deny = event -> { if (event.getEntity() == shrew) event.setCanGrief(false); };
+        NeoForge.EVENT_BUS.addListener(deny);
+        try {
+            use(shrew, owner, seeds);
+            assertTrue(test, seeds.getCount() == 3 && crops.getFirst().getAge(test.getBlockState(plots.getFirst())) == 0,
+                    "Tending ignored a mob-griefing denial");
+        } finally {
+            NeoForge.EVENT_BUS.unregister(deny);
+        }
+        use(shrew, owner, seeds);
+        assertTrue(test, seeds.getCount() == 2, "Tending should cost one seed");
+        for (int i = 0; i < plots.size(); i++) {
+            assertTrue(test, crops.get(i).getAge(test.getBlockState(plots.get(i))) == (i < 4 ? 1 : 0),
+                    "Tending must grow only the four closest supported crops by one stage");
+        }
+        use(shrew, owner, seeds);
+        assertTrue(test, seeds.getCount() == 2, "Tending ignored its cooldown");
+        test.succeed();
+    }
+
+    static void jerboaFiresBricks(GameTestHelper test) {
+        var jerboa = spawn(test, PetSpecies.KILNCREST_JERBOA, 3);
+        var restored = spawn(test, PetSpecies.KILNCREST_JERBOA, 5);
+        var owner = test.makeMockPlayer(GameType.SURVIVAL);
+        var stranger = test.makeMockPlayer(GameType.SURVIVAL);
+        var clay = new ItemStack(Items.CLAY_BALL, 3);
+        owner.setShiftKeyDown(true);
+        use(jerboa, owner, clay);
+        jerboa.tame(owner);
+        use(jerboa, owner, clay);
+        train(jerboa, owner);
+        stranger.setShiftKeyDown(true);
+        use(jerboa, stranger, clay);
+        jerboa.setAge(-1000);
+        use(jerboa, owner, clay);
+        assertTrue(test, clay.getCount() == 3, "A wild pet, a low bond, a stranger, or a baby could fire bricks");
+        jerboa.setAge(0);
+        owner.setShiftKeyDown(false);
+        use(jerboa, owner, clay);
+        assertTrue(test, clay.getCount() == 3, "Firing bricks must require crouching");
+        owner.setShiftKeyDown(true);
+        var dropPos = test.absolutePos(new BlockPos(4, 2, 4));
+        owner.setPos(dropPos.getX() + .5, dropPos.getY(), dropPos.getZ() + .5);
+        for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) owner.getInventory().setItem(i, new ItemStack(Items.STICK, 64));
+        use(jerboa, owner, clay);
+        var drops = test.getLevel().getEntitiesOfClass(ItemEntity.class, owner.getBoundingBox().inflate(2), item -> item.getItem().is(Items.BRICK));
+        assertTrue(test, clay.getCount() == 2 && drops.size() == 1 && drops.getFirst().getItem().getCount() == 1,
+                "Full inventory must spawn exactly one brick at the owner");
+        use(jerboa, stranger, clay);
+        use(jerboa, owner, clay);
+        PetTestStorage.load(restored, PetTestStorage.save(jerboa));
+        use(restored, owner, clay);
+        assertTrue(test, clay.getCount() == 2 && test.getLevel().getEntitiesOfClass(ItemEntity.class,
+                owner.getBoundingBox().inflate(2), item -> item.getItem().is(Items.BRICK)).size() == 1,
+                "Repeated commands or a reload bypassed the brick cooldown");
+        test.succeed();
+    }
+
+    static void badgerPacksSnow(GameTestHelper test) {
+        var badger = spawn(test, PetSpecies.FROSTCLAW_BADGER, 4);
+        var owner = test.makeMockPlayer(GameType.SURVIVAL);
+        train(badger, owner);
+        assertTrue(test, badger.getType().is(EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS)
+                && PowderSnowBlock.canEntityWalkOnPowderSnow(badger) && !badger.canFreeze(), "Badger should walk on powder snow and not freeze");
+        var brush = new ItemStack(Items.BRUSH);
+        use(badger, owner, brush);
+        assertTrue(test, brush.getDamageValue() == 0, "No-op snow packing wore out the brush");
+        var floor = new BlockPos(4, 1, 3);
+        for (var pos : List.of(floor, floor.north(), floor.south(), floor.east(), floor.west(), floor.north().west())) {
+            test.setBlock(pos, Blocks.POWDER_SNOW);
+        }
+        test.setBlock(floor.north().above(), Blocks.STONE);
+        var occupied = test.spawn(EntityType.CHICKEN, floor.south());
+        var occupiedPos = test.absolutePos(floor.south());
+        occupied.setPos(occupiedPos.getX() + .5, occupiedPos.getY() + .1, occupiedPos.getZ() + .5);
+        Consumer<LivingDestroyBlockEvent> protect = event -> {
+            if (event.getEntity() == badger && event.getPos().equals(test.absolutePos(floor.east()))) event.setCanceled(true);
+        };
+        NeoForge.EVENT_BUS.addListener(protect);
+        try {
+            use(badger, owner, brush);
+        } finally {
+            NeoForge.EVENT_BUS.unregister(protect);
+        }
+        assertTrue(test, brush.getDamageValue() == 1 && test.getBlockState(floor).is(Blocks.SNOW_BLOCK)
+                && test.getBlockState(floor.west()).is(Blocks.SNOW_BLOCK), "Valid surface snow was not packed exactly once");
+        for (var pos : List.of(floor.north(), floor.south(), floor.east(), floor.north().west())) {
+            assertTrue(test, test.getBlockState(pos).is(Blocks.POWDER_SNOW), "Badger packed covered, occupied, protected or diagonal snow");
+        }
+        use(badger, owner, brush);
+        assertTrue(test, brush.getDamageValue() == 1 && test.getBlockState(floor.east()).is(Blocks.POWDER_SNOW),
+                "Badger packed snow again during cooldown");
         test.succeed();
     }
 

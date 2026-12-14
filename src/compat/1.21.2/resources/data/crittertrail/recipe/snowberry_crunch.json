@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "result": {
+    "id": "crittertrail:snowberry_crunch",
+    "count": 4
+  },
+  "ingredients": [
+    "minecraft:sweet_berries",
+    "minecraft:beetroot_seeds"
+  ]
+}

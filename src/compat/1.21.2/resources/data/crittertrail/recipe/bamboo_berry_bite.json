@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "result": {
+    "id": "crittertrail:bamboo_berry_bite",
+    "count": 4
+  },
+  "ingredients": [
+    "minecraft:bamboo",
+    "minecraft:sweet_berries"
+  ]
+}

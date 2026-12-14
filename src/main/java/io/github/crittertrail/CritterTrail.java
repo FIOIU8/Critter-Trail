@@ -1,6 +1,7 @@
 package io.github.crittertrail;
 
 import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.EventPriority;
@@ -23,7 +24,10 @@ public final class CritterTrail {
     }
 
     private static void preventProtectedDrops(LivingDropsEvent event) {
-        if (event.getEntity() instanceof TrailPet pet && !pet.species().allowsDeathRewards()) {
+        if (!(event.getEntity() instanceof TrailPet pet)) return;
+        if (pet.species() == PetSpecies.KILNCREST_JERBOA) {
+            if (pet.isBaby() || pet.isTame() || !(event.getSource().getEntity() instanceof Player)) event.setCanceled(true);
+        } else if (!pet.species().allowsDeathRewards()) {
             event.setCanceled(true);
         }
     }

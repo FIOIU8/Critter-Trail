@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "result": {
+    "id": "crittertrail:winter_fruit_platter",
+    "count": 1
+  },
+  "ingredients": [
+    "minecraft:bowl",
+    "minecraft:apple",
+    "minecraft:carrot",
+    "minecraft:sweet_berries"
+  ]
+}

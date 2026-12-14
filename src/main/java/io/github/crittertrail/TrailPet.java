@@ -59,6 +59,7 @@ public final class TrailPet extends PetEntityBase {
     private long treatReady;
     private long playReady;
     private long venomReady;
+    private long abilityReady;
     private int lastSnakeWarning = -100;
     private int lastSnakeStrike = -100;
     private int lastPlayTick = -100;
@@ -163,6 +164,9 @@ public final class TrailPet extends PetEntityBase {
             case CHAMELEON -> ground.is(BlockTags.ANIMALS_SPAWNABLE_ON) || ground.is(Blocks.MUD) || ground.is(Blocks.MOSS_BLOCK);
             case SNAKE -> ground.is(BlockTags.ANIMALS_SPAWNABLE_ON) || ground.is(BlockTags.SAND)
                     || ground.is(BlockTags.TERRACOTTA) || ground.is(Blocks.MUD);
+            case RED_PANDA, FROSTCLAW_BADGER -> ground.is(Blocks.GRASS_BLOCK) || ground.is(Blocks.SNOW_BLOCK);
+            case DEWBACK_SHREW -> ground.is(Blocks.GRASS_BLOCK) || ground.is(Blocks.MUD) || ground.is(Blocks.MOSS_BLOCK);
+            case KILNCREST_JERBOA -> ground.is(Blocks.GRASS_BLOCK) || ground.is(BlockTags.SAND) || ground.is(BlockTags.TERRACOTTA);
             default -> ground.is(BlockTags.ANIMALS_SPAWNABLE_ON);
         };
     }
@@ -205,6 +209,11 @@ public final class TrailPet extends PetEntityBase {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        var ability = PetAbility.of(species);
+        if (ability != null && hand == InteractionHand.MAIN_HAND && player.isShiftKeyDown() && stack.is(ability.tool)) {
+            if (level() instanceof ServerLevel server) useAbility(ability, server, player, stack);
+            return level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
+        }
         if (species == PetSpecies.SNAKE && stack.is(Items.GLASS_BOTTLE)) {
             if (!level().isClientSide()) collectVenom(player, hand, stack);
             return level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
@@ -242,6 +251,22 @@ public final class TrailPet extends PetEntityBase {
             return level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
         }
         return super.mobInteract(player, hand);
+    }
+
+    private void useAbility(PetAbility ability, ServerLevel level, Player player, ItemStack stack) {
+        long now = level.getGameTime();
+        if (!isAlive() || player.isSpectator()) return;
+        if (!isTame()) tell(player, "wild");
+        else if (!isKeeper(player)) tell(player, "not_owner");
+        else if (isBaby()) tell(player, "too_young");
+        else if (bondLevel() < 2) tell(player, "ability.bond_required");
+        else if (now < abilityReady) tell(player, "ability.cooldown", secondsLeft(abilityReady, now));
+        else if (ability.use(level, this, player, stack)) {
+            abilityReady = now + ability.cooldown;
+            entityData.set(PLAY_CUE, entityData.get(PLAY_CUE) + 1);
+            particles(ability.particle, 8);
+            playSound(ability.sound, .6F, 1.1F);
+        }
     }
 
     private void collectVenom(Player player, InteractionHand hand, ItemStack bottle) {
@@ -377,7 +402,7 @@ public final class TrailPet extends PetEntityBase {
 
     private static long secondsLeft(long ready, long now) { return (ready - now + 19) / 20; }
 
-    private static void tell(Player player, String key, Object... args) {
+    static void tell(Player player, String key, Object... args) {
         player.displayClientMessage(Component.translatable("pet.crittertrail." + key, args), true);
     }
 
@@ -393,6 +418,7 @@ public final class TrailPet extends PetEntityBase {
         tag.putLong("PlayReady", playReady);
         if (species == PetSpecies.CHAMELEON) tag.putInt("Camouflage", camouflageTarget());
         if (species == PetSpecies.SNAKE) tag.putLong("VenomReady", venomReady);
+        if (PetAbility.of(species) != null) tag.putLong("AbilityReady", abilityReady);
         if (trustCandidate != null && !isTame()) {
             tag.putUuid("TrustCandidate", trustCandidate);
             tag.putInt("Trust", trust);
@@ -409,6 +435,8 @@ public final class TrailPet extends PetEntityBase {
         treatReady = Math.clamp(tag.longOrZero("TreatReady"), 0, now + Bond.TREAT_INTERVAL);
         playReady = Math.clamp(tag.longOrZero("PlayReady"), 0, now + Bond.PLAY_INTERVAL);
         if (species == PetSpecies.SNAKE) venomReady = Math.clamp(tag.longOrZero("VenomReady"), 0, now + SnakeVenom.COLLECTION_INTERVAL);
+        var ability = PetAbility.of(species);
+        if (ability != null) abilityReady = Math.clamp(tag.longOrZero("AbilityReady"), 0, now + ability.cooldown);
         trustCandidate = isTame() ? null : tag.uuidOrNull("TrustCandidate");
         trust = trustCandidate == null ? 0 : Mth.clamp(tag.intOr("Trust", 0), 0, Bond.TRUST_REQUIRED - 1);
     }
@@ -421,6 +449,8 @@ public final class TrailPet extends PetEntityBase {
             case HAMSTER -> SoundEvents.RABBIT_HURT;
             case CHAMELEON -> SoundEvents.TURTLE_HURT;
             case SNAKE -> SoundEvents.SILVERFISH_HURT;
+            case RED_PANDA, FROSTCLAW_BADGER -> SoundEvents.FOX_HURT;
+            case DEWBACK_SHREW, KILNCREST_JERBOA -> SoundEvents.RABBIT_HURT;
         };
     }
 
@@ -432,6 +462,8 @@ public final class TrailPet extends PetEntityBase {
             case HAMSTER -> SoundEvents.RABBIT_DEATH;
             case CHAMELEON -> SoundEvents.TURTLE_DEATH;
             case SNAKE -> SoundEvents.SILVERFISH_DEATH;
+            case RED_PANDA, FROSTCLAW_BADGER -> SoundEvents.FOX_DEATH;
+            case DEWBACK_SHREW, KILNCREST_JERBOA -> SoundEvents.RABBIT_DEATH;
         };
     }
 }

@@ -11,7 +11,15 @@ public enum PetSpecies {
     CHAMELEON("chameleon", .62F, .90F, .72F, 10, .23, .29F, 0x5C9C4B, 0xC0DB75,
             "berry_lure", "honeyfruit_bowl", "vine_knot"),
     SNAKE("snake", .84F, .71F, .58F, 12, .27, .35F, 0xBE844F, 0x654635,
-            "egg_morsel", "hunter_platter", "rattle_rope");
+            "egg_morsel", "hunter_platter", "rattle_rope"),
+    RED_PANDA("red_panda", .77F, .79F, .62F, 14, .26, .35F, 0xAC4C2B, 0xF1D9AF,
+            "bamboo_berry_bite", "bamboo_fruit_bowl", "bamboo_spinner"),
+    DEWBACK_SHREW("dewback_shrew", .48F, .39F, .28F, 8, .27, .23F, 0x587D59, 0xBAEDAC,
+            "dew_sugar_seed", "berry_grain_bowl", "moss_puff"),
+    KILNCREST_JERBOA("kilncrest_jerboa", .56F, .77F, .61F, 10, .29, .27F, 0xCC9265, 0xA64632,
+            "toasted_seeds", "melon_root_platter", "clay_rattle"),
+    FROSTCLAW_BADGER("frostclaw_badger", .81F, .66F, .51F, 16, .25, .38F, 0xDCE7ED, 0x485568,
+            "snowberry_crunch", "winter_fruit_platter", "spruce_roller");
 
     public final String id;
     public final float width, height, eyeHeight;
