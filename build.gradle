@@ -17,7 +17,7 @@ def targets = [
     '1.21.10': [neo: '21.10.64', neoRange: '[21.10.64,21.11)', compat: '1.21.2', itemModels: '1.21.4', testApi: '1.21.9', modern: true, valueStorage: true, componentEgg: true],
     '1.21.11': [neo: '21.11.48', neoRange: '[21.11.48,21.12)', compat: '1.21.11', itemModels: '1.21.4', testApi: '1.21.9', modern: true, valueStorage: true, componentEgg: true],
 ]
-def minecraftTarget = providers.gradleProperty('mc_target').getOrElse('1.21.1')
+def minecraftTarget = providers.gradleProperty('mc_target').getOrElse('1.21.11')
 def target = targets[minecraftTarget]
 if (target == null) {
     throw new GradleException("Unknown Minecraft target '${minecraftTarget}'. Available: ${targets.keySet()}")
