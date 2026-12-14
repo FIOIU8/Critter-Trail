@@ -4,7 +4,7 @@
 
 By **FIOIU8**
 
-Critter Trail adds five pets to Minecraft survival: crabs, deer, hamsters, chameleons, and sandband snakes. Each has original pixel art, a custom model and animations, and its own food and toy. Pets do not need regular feeding to survive. No additional mods are required.
+Critter Trail adds nine pets to Minecraft survival, from crabs and chameleons to red pandas and frostclaw badgers. Each has original pixel art, a custom model and animations, and its own food and toy. Pets do not need regular feeding to survive. No additional mods are required.
 
 ![In-game group photo: a crab, deer, hamster, chameleon, and sandband snake along a forest trail](docs/pets-in-game.png)
 
@@ -12,7 +12,7 @@ Critter Trail adds five pets to Minecraft survival: crabs, deer, hamsters, chame
 
 Download the mod for your Minecraft Java Edition and NeoForge version from [GitHub Releases](https://github.com/FIOIU8/Critter-Trail/releases). Put the downloaded `.jar` in your instance's `mods` folder and start Minecraft with NeoForge. Check the release notes for supported game and loader versions.
 
-The server and every player need the **same mod build**, including when you play over LAN. Back up an existing world before installing. To find the new pets, try exploring newly generated areas in their habitats.
+The server and every player need the **same mod build**, including when you play over LAN. Back up an existing world before installing. Look for pets in the habitats below. In an existing world, areas you explore for the first time are a good place to start.
 
 ## Habitats and pet items
 
@@ -23,8 +23,12 @@ The server and every player need the **same mod build**, including when you play
 | Hamster | Plains, sunflower plains, meadow | Seed Cluster | Grain Porridge | Chew Block |
 | Chameleon | Jungle, sparse jungle, bamboo jungle, mangrove swamp | Berry Lure | Honeyfruit Bowl | Vine Knot |
 | Sandband snake | Savanna, savanna plateau, badlands, wooded badlands, desert, sparse jungle | Egg Morsel | Hunter's Platter | Rattle Rope |
+| Red panda | Bamboo jungle, grove | Bamboo Berry Bite | Bamboo Fruit Bowl | Bamboo Spinner |
+| Dewback shrew | Swamp, mangrove swamp | Dew-Sugar Seeds | Berry Grain Bowl | Moss Puff |
+| Kilncrest jerboa | Badlands, wooded badlands | Toasted Seeds | Melon and Root Platter | Clay Rattle |
+| Frostclaw badger | Snowy plains, snowy taiga, snowy slopes | Snowberry Crunch | Winter Fruit Platter | Spruce Roller |
 
-All five spawn eggs are in the Critter Trail Creative tab. The pet items use shapeless recipes, which appear in the recipe book once you obtain the key ingredient.
+All nine spawn eggs are in the Critter Trail Creative tab. The pet items use shapeless recipes, which appear in the recipe book once you obtain the key ingredient.
 
 | Result | Ingredients |
 | --- | --- |
@@ -43,6 +47,35 @@ All five spawn eggs are in the Critter Trail Creative tab. The pet items use sha
 | Egg Morsel ×4 | Egg + Wheat Seeds |
 | Hunter's Platter | Bowl + Raw Rabbit + Egg |
 | Rattle Rope | Copper Ingot + String + Bamboo |
+| Bamboo Berry Bite ×4 | Bamboo + Sweet Berries |
+| Bamboo Fruit Bowl | Bowl + Bamboo + Apple |
+| Bamboo Spinner | 2 Bamboo + String |
+| Dew-Sugar Seeds ×4 | Beetroot Seeds + Sugar |
+| Berry Grain Bowl | Bowl + Wheat + Sweet Berries |
+| Moss Puff | Moss Block + String |
+| Toasted Seeds ×4 | Pumpkin Seeds + Wheat |
+| Melon and Root Platter | Bowl + Melon Slice + Beetroot |
+| Clay Rattle | Brick + Stick + String |
+| Snowberry Crunch ×4 | Sweet Berries + Beetroot Seeds |
+| Winter Fruit Platter | Bowl + Apple + Carrot + Sweet Berries |
+| Spruce Roller | 2 Spruce Planks + String |
+
+## Companion abilities
+
+![In-game portraits of a red panda by bamboo, a dewback shrew by a pond, a kilncrest jerboa on red sand, and a frostclaw badger on ice](docs/companions-in-game.jpg)
+
+*Top row: red panda and dewback shrew. Bottom row: kilncrest jerboa and frostclaw badger.*
+
+Hold the indicated item in your **main hand**, then sneak and use it on your adult pet at **bond level 2 or higher**. Abilities work in both Follow and Stay mode. Cooldowns are per pet and survive reloading the world.
+
+| Pet | Use | Cooldown |
+| --- | --- | --- |
+| Red panda | Hold a compass. It gives the bearing and approximate distance to the closest hostile mob within 12 blocks of the panda, even through walls. It does not consume the compass or provoke the mob. | 15 seconds, even when the area is clear |
+| Dewback shrew | Offer a wheat seed. Up to four of the nearest unripe wheat, carrots, potatoes, or beetroot at its feet in a 5×5 area grow one stage each. | 30 seconds on success |
+| Kilncrest jerboa | Offer a clay ball. It fires one brick without fuel. If your inventory is full, the brick drops at your feet. | 60 seconds |
+| Frostclaw badger | Use a brush. It packs exposed powder snow under its feet and on the four neighboring sides into snow blocks, spending one durability on success. It can cross powder snow without sinking or freezing. | 30 seconds on success |
+
+Tending and packing respect block permissions and `mobGriefing`. The badger leaves covered or occupied powder snow alone. The shrew, jerboa, and badger are fictional species.
 
 ## Animal drops and crab shell armor
 
@@ -53,7 +86,8 @@ All five spawn eggs are in the Critter Trail Creative tab. The pet items use sha
 | Crab | 1 raw crab meat (60%) or 1–2 crab shells (40%), never both | Raw crab meat restores 2 hunger points. Cook it in a furnace, smoker, or campfire to make cooked crab meat, which restores 5. Use crab shells to craft and repair crab shell armor. |
 | Hamster | 1–2 foraged seeds | Craft 1 foraged seed into 2 seed clusters. |
 | Sandband snake | 1–2 sandband scales | Use 1 scale instead of the copper ingot in the rattle rope recipe. You still need string and bamboo. |
-| Deer and chameleons | No items or experience | These animals are protected in the mod. |
+| Kilncrest jerboa | One kilncrest chip (25%) when a player kills a wild adult. Looting does not increase the chance. No experience drops. | Use it in place of the brick in a Clay Rattle. A normal brick works just as well. |
+| Deer, chameleons, red pandas, dewback shrews, frostclaw badgers | No items or experience | No death rewards. |
 
 ### Crab shell armor
 
