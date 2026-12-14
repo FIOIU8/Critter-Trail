@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "crittertrail:item/hamster_spawn_egg"
+  }
+}

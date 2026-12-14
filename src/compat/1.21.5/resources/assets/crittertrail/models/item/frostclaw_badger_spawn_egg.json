@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "crittertrail:item/frostclaw_badger_spawn_egg"
+  }
+}

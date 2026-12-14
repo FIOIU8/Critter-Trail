@@ -3,10 +3,14 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { iconColors, icons, logo, models, paintModelPixel, venomIcon } from './art-data.mjs';
+import { spawnEggs } from './spawn-egg-art.mjs';
 
 const assets = 'src/main/resources/assets/crittertrail';
-const modernAssets = 'src/compat/1.21.4/resources/assets/crittertrail';
-const itemDefinitions = `${modernAssets}/items`;
+const itemModelAssets = 'src/compat/1.21.4/resources/assets/crittertrail';
+const itemDefinitions = `${itemModelAssets}/items`;
+const legacyEggAssets = 'src/compat/legacy-spawn-eggs/resources/assets/crittertrail';
+const tintedEggAssets = 'src/compat/1.21.4/egg-resources/assets/crittertrail';
+const paintedEggAssets = 'src/compat/1.21.5/resources/assets/crittertrail';
 const java = 'src/main/java/io/github/crittertrail/client';
 const output = (path, contents) => {
   mkdirSync(dirname(path), { recursive: true });
@@ -87,13 +91,13 @@ final class PetMeshes {
 ${Object.entries(models).map(([id, parts]) => generateMesh(id, parts)).join('\n')}}
 `);
 
-function icon(rows, scale=1, size=16) {
+function icon(rows, scale=1, size=16, colors=iconColors) {
   const image = new Uint8Array(size*size*4);
   const x0=Math.floor((size-Math.max(...rows.map(row=>row.length))*scale)/2);
   const y0=Math.floor((size-rows.length*scale)/2);
-  for (const [y,row] of rows.entries()) for (const [x,c] of [...row].entries()) if (iconColors[c]) {
+  for (const [y,row] of rows.entries()) for (const [x,c] of [...row].entries()) if (colors[c]) {
     for(let dy=0;dy<scale;dy++) for(let dx=0;dx<scale;dx++)
-      image.set([...rgb(iconColors[c]),255], ((y0+y*scale+dy)*size+(x0+x*scale+dx))*4);
+      image.set([...rgb(colors[c]),255], ((y0+y*scale+dy)*size+(x0+x*scale+dx))*4);
   }
   return image;
 }
@@ -153,7 +157,7 @@ const shellLayers = { layers: {
   humanoid_leggings: [{ texture: 'crittertrail:crab_shell' }],
 } };
 json(`${firstEquipmentAssets}/models/equipment/crab_shell.json`,shellLayers);
-json(`${modernAssets}/equipment/crab_shell.json`,shellLayers);
+json(`${itemModelAssets}/equipment/crab_shell.json`,shellLayers);
 png(`${assets}/textures/mob_effect/neurovenom.png`,18,18,icon(venomIcon,1,18));
 // The 1.21.4 item definitions own tinting; reuse the gameplay registry's egg palette.
 const speciesSource = readFileSync('src/main/java/io/github/crittertrail/PetSpecies.java', 'utf8');
@@ -188,19 +192,30 @@ function eggMask(spots) {
   }
   return pixels;
 }
-png(`${modernAssets}/textures/item/pet_egg_base.png`, 16, 16, eggMask(false));
-png(`${modernAssets}/textures/item/pet_egg_spots.png`, 16, 16, eggMask(true));
-json(`${modernAssets}/models/item/pet_egg.json`, {
+png(`${tintedEggAssets}/textures/item/pet_egg_base.png`, 16, 16, eggMask(false));
+png(`${tintedEggAssets}/textures/item/pet_egg_spots.png`, 16, 16, eggMask(true));
+json(`${tintedEggAssets}/models/item/pet_egg.json`, {
   parent: 'minecraft:item/generated',
   textures: { layer0: 'crittertrail:item/pet_egg_base', layer1: 'crittertrail:item/pet_egg_spots' },
 });
-for (const id of Object.keys(models)) {
-  const colors = eggColors.get(id);
-  if (!colors) throw new Error(`Missing spawn egg colors for ${id}`);
-  json(`${assets}/models/item/${id}_spawn_egg.json`,{parent:'minecraft:item/template_spawn_egg'});
-  json(`${itemDefinitions}/${id}_spawn_egg.json`, { model: {
+if (Object.keys(spawnEggs).length !== eggColors.size || [...eggColors.keys()].some(id => !spawnEggs[id])) {
+  throw new Error('Painted spawn egg IDs must match PetSpecies');
+}
+for (const [id, colors] of eggColors) {
+  const { rows, palette } = spawnEggs[id];
+  if (rows.length !== 16 || rows.some(row => row.length !== 16
+      || [...row].some(pixel => pixel !== '.' && !Object.hasOwn(palette, pixel)))) {
+    throw new Error(`Invalid 16x16 spawn egg artwork for ${id}`);
+  }
+  const item = `${id}_spawn_egg`;
+  const resource = `crittertrail:item/${item}`;
+  json(`${legacyEggAssets}/models/item/${item}.json`, { parent: 'minecraft:item/template_spawn_egg' });
+  json(`${tintedEggAssets}/items/${item}.json`, { model: {
     type: 'minecraft:model', model: 'crittertrail:item/pet_egg',
     tints: colors.map(value => ({ type: 'minecraft:constant', value: value | 0xff000000 })),
   } });
+  png(`${paintedEggAssets}/textures/item/${item}.png`, 16, 16, icon(rows, 1, 16, palette));
+  json(`${paintedEggAssets}/models/item/${item}.json`, { parent: 'minecraft:item/generated', textures: { layer0: resource } });
+  json(`${paintedEggAssets}/items/${item}.json`, { model: { type: 'minecraft:model', model: resource } });
 }
 png('src/main/resources/crittertrail.png',128,128,icon(logo,8,128));

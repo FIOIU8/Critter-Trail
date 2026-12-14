@@ -67,6 +67,12 @@ sourceSets {
     } else main.java.srcDir('src/compat/legacy-1.21/java')
     main.resources.srcDir("src/compat/${legacyApi ? '1.21.1' : '1.21.2'}/resources")
     if (target.itemModels) main.resources.srcDir("src/compat/${target.itemModels}/resources")
+    if (target.modern) {
+        main.resources.srcDir('src/compat/1.21.5/resources')
+    } else {
+        main.resources.srcDir('src/compat/legacy-spawn-eggs/resources')
+        if (target.itemModels) main.resources.srcDir('src/compat/1.21.4/egg-resources')
+    }
     gameTest {
         java.srcDir("src/compat/${target.testApi ?: target.compat}/gameTest")
         java.srcDir(target.valueStorage ? 'src/compat/value-storage/gameTest' : 'src/compat/compound-tag/gameTest')

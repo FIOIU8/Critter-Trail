@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "crittertrail:item/kilncrest_jerboa_spawn_egg"
+  }
+}
