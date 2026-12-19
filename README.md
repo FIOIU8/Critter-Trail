@@ -93,13 +93,15 @@ Tending and packing respect block permissions and `mobGriefing`. The badger leav
 
 Arrange crab shells in a crafting table using the standard armor patterns.
 
-| Piece | Crab shells required | Armor points |
-| --- | ---: | ---: |
-| Helmet | 5 | 2 |
-| Chestplate | 8 | 5 |
-| Leggings | 7 | 4 |
-| Boots | 4 | 1 |
-| **Full set** | **24** | **12** |
+| Piece | Crab shells required | Armor points | Durability |
+| --- | ---: | ---: | ---: |
+| Helmet | 5 | 2 | 110 |
+| Chestplate | 8 | 4 | 160 |
+| Leggings | 7 | 3 | 150 |
+| Boots | 4 | 1 | 130 |
+| **Full set** | **24** | **10** | **550** |
+
+The set sits between leather and iron: both its protection and durability are lower than chainmail or iron, while its enchantability remains 12.
 
 Repair any piece at an anvil using crab shells.
 

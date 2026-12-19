@@ -10,10 +10,11 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
 enum CrabArmor {
-    HELMET(2), CHESTPLATE(5), LEGGINGS(4), BOOTS(1);
+    HELMET(2), CHESTPLATE(4), LEGGINGS(3), BOOTS(1);
 
     static final String MATERIAL = "crab_shell";
-    static final int DURABILITY = 12;
+    // Sits between leather and iron: below chainmail in protection and durability, but easier to enchant.
+    static final int DURABILITY = 10;
     static final int ENCHANTABILITY = 12;
     static final TagKey<Item> REPAIR_ITEMS = TagKey.create(Registries.ITEM, PetCompat.id("repairs_crab_armor"));
 

@@ -614,10 +614,10 @@ final class PetGameTests {
     }
 
     static void crabArmor(GameTestHelper test) {
-        checkArmor(test, "crab_helmet", PetRegistry.CRAB_HELMET.get(), EquipmentSlot.HEAD, 2, 132, "###", "# #");
-        checkArmor(test, "crab_chestplate", PetRegistry.CRAB_CHESTPLATE.get(), EquipmentSlot.CHEST, 5, 192, "# #", "###", "###");
-        checkArmor(test, "crab_leggings", PetRegistry.CRAB_LEGGINGS.get(), EquipmentSlot.LEGS, 4, 180, "###", "# #", "# #");
-        checkArmor(test, "crab_boots", PetRegistry.CRAB_BOOTS.get(), EquipmentSlot.FEET, 1, 156, "# #", "# #");
+        checkArmor(test, "crab_helmet", PetRegistry.CRAB_HELMET.get(), EquipmentSlot.HEAD, 2, 110, "###", "# #");
+        checkArmor(test, "crab_chestplate", PetRegistry.CRAB_CHESTPLATE.get(), EquipmentSlot.CHEST, 4, 160, "# #", "###", "###");
+        checkArmor(test, "crab_leggings", PetRegistry.CRAB_LEGGINGS.get(), EquipmentSlot.LEGS, 3, 150, "###", "# #", "# #");
+        checkArmor(test, "crab_boots", PetRegistry.CRAB_BOOTS.get(), EquipmentSlot.FEET, 1, 130, "# #", "# #");
         test.succeed();
     }
 
