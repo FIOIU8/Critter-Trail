@@ -18,6 +18,115 @@ const output = (path, contents) => {
 };
 const json = (path, object) => output(path, JSON.stringify(object, null, 2) + '\n');
 
+// Model validation: same-facing coplanar faces overlap in depth and z-fight in game.
+// Check every species at its rest pose before writing any generated file.
+const identityMatrix = [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
+const multiply = (a, b) => {
+  const result = new Array(16).fill(0);
+  for (let column = 0; column < 4; column++) for (let row = 0; row < 4; row++)
+    for (let k = 0; k < 4; k++) result[column * 4 + row] += a[k * 4 + row] * b[column * 4 + k];
+  return result;
+};
+const translation = (x, y, z) => [1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1];
+const rotationX = angle => {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return [1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1];
+};
+const rotationY = angle => {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return [c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1];
+};
+const rotationZ = angle => {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return [c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1];
+};
+const transformPoint = (m, x, y, z) => [
+  m[0]*x + m[4]*y + m[8]*z + m[12],
+  m[1]*x + m[5]*y + m[9]*z + m[13],
+  m[2]*x + m[6]*y + m[10]*z + m[14],
+];
+const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+const subtract = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+const cross = (a, b) => [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]];
+const normalize = v => { const length = Math.hypot(...v); return [v[0]/length, v[1]/length, v[2]/length]; };
+const CUBE_FACES = [
+  ['-x', [0,4,6,2]], ['+x', [1,3,7,5]], ['-y', [0,1,5,4]],
+  ['+y', [2,6,7,3]], ['-z', [0,2,3,1]], ['+z', [4,5,7,6]],
+];
+function modelFaces(parts) {
+  const faces = [];
+  const visit = (part, parentMatrix) => {
+    const [px, py, pz] = part.pivot;
+    const [rx, ry, rz] = part.rotation;
+    // Matches ModelPart.translateAndRotate: pivot, Z rotation, Y rotation, X rotation.
+    let matrix = multiply(parentMatrix, translation(px, py, pz));
+    matrix = multiply(multiply(multiply(matrix, rotationZ(rz)), rotationY(ry)), rotationX(rx));
+    for (const box of part.boxes) {
+      const corner = (x, y, z) => transformPoint(matrix, x ? box.x + box.w : box.x,
+        y ? box.y + box.h : box.y, z ? box.z + box.d : box.z);
+      const corners = [corner(0,0,0), corner(1,0,0), corner(0,1,0), corner(1,1,0),
+        corner(0,0,1), corner(1,0,1), corner(0,1,1), corner(1,1,1)];
+      for (const [name, indices] of CUBE_FACES) {
+        const points = indices.map(i => corners[i]);
+        const normal = normalize(cross(subtract(points[1], points[0]), subtract(points[2], points[0])));
+        faces.push({ part: part.name, box, name, points, normal, distance: dot(normal, points[0]) });
+      }
+    }
+    for (const child of parts) if (child.parent === part.name) visit(child, matrix);
+  };
+  for (const root of parts) if (root.parent === 'root') visit(root, identityMatrix);
+  return faces;
+}
+const signedArea = polygon => polygon.reduce((sum, point, i) => {
+  const next = polygon[(i + 1) % polygon.length];
+  return sum + point[0] * next[1] - next[0] * point[1];
+}, 0) / 2;
+function clipPolygon(subject, clip) {
+  let result = signedArea(subject) < 0 ? [...subject].reverse() : subject;
+  const clipPoly = signedArea(clip) < 0 ? [...clip].reverse() : clip;
+  for (let i = 0; i < clipPoly.length && result.length; i++) {
+    const a = clipPoly[i], b = clipPoly[(i + 1) % clipPoly.length];
+    const edge = q => (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]);
+    const intersection = (p, q) => {
+      const dp = edge(p), dq = edge(q), t = dp / (dp - dq);
+      return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+    };
+    const input = result;
+    result = [];
+    for (let j = 0; j < input.length; j++) {
+      const p = input[j], q = input[(j + 1) % input.length], pIn = edge(p) >= -1e-9, qIn = edge(q) >= -1e-9;
+      if (qIn) { if (!pIn) result.push(intersection(p, q)); result.push(q); }
+      else if (pIn) result.push(intersection(p, q));
+    }
+  }
+  return result;
+}
+function coplanarOverlaps(species, parts) {
+  const faces = modelFaces(parts);
+  const issues = [];
+  for (let i = 0; i < faces.length; i++) for (let j = i + 1; j < faces.length; j++) {
+    const a = faces[i], b = faces[j];
+    if (a.box === b.box || dot(a.normal, b.normal) < 1 - 1e-6) continue;
+    if (b.points.some(point => Math.abs(dot(a.normal, point) - a.distance) > 1e-5)) continue;
+    const u = normalize(subtract(a.points[1], a.points[0]));
+    const v = cross(a.normal, u);
+    const project = point => [dot(subtract(point, a.points[0]), u), dot(subtract(point, a.points[0]), v)];
+    const overlap = Math.abs(signedArea(clipPolygon(a.points.map(project), b.points.map(project))));
+    if (overlap <= 1e-5) continue;
+    issues.push({ species, a, b, overlap });
+  }
+  return issues;
+}
+function validateModelGeometry() {
+  const issues = Object.entries(models).flatMap(([species, parts]) => coplanarOverlaps(species, parts));
+  if (!issues.length) return;
+  const describe = face => `${face.part}[${[face.box.x, face.box.x + face.box.w].join('..')}, ${
+    [face.box.y, face.box.y + face.box.h].join('..')}, ${[face.box.z, face.box.z + face.box.d].join('..')}] ${face.name}`;
+  throw new Error('Coplanar same-facing model faces would z-fight:\n' + issues.map(issue =>
+    `  ${issue.species}: ${describe(issue.a)} vs ${describe(issue.b)} (overlap ${issue.overlap.toFixed(3)})`).join('\n'));
+}
+validateModelGeometry();
+
 function png(path, w, h, rgba) {
   const chunk = (type, data) => {
     const body = Buffer.concat([Buffer.from(type), data]);

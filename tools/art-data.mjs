@@ -26,19 +26,19 @@ for (const [s, sign] of sides) {
   crab.push(part('body', `eye_${s}`, [sign*3.1,-2.7,-3.6], [box(-.5,-2,-.5,1,2,1,'stalk'),
     box(-1,-3,-1,2,1,2,'eye','shine')], [0,0,sign*.17]));
   crab.push(part('body', `arm_${s}`, [6*sign,0,-3], [box(sign<0?-3:0,-1,-1,3,2,2,'leg')], [0,sign*.65,0]));
-  crab.push(part(`arm_${s}`, `claw_${s}`, [sign*2.8,-.5,0], [box(-2,-1.5,-2,4,3,4,'claw'),
+  crab.push(part(`arm_${s}`, `claw_${s}`, [sign*2.8,-.49,0], [box(-2,-1.5,-2,4,3,4,'claw'),
     box(-2,-1,-4,1,2,2,'ridge'), box(1,-1,-5,1,2,3,'claw'), box(0,-1,-5,1,1,1,'claw')], [0,-sign*.64,0]));
   for (let i=0;i<4;i++) {
-    crab.push(part('body', `leg_${s}${i}`, [sign*5.6,1,-1.5+i*1.37], [box(sign<0?-3:0,-.5,-.5,3,1,1,'leg')], [0,sign*(i-1.55)*.26,sign*.37]));
-    crab.push(part(`leg_${s}${i}`, `tip_${s}${i}`, [sign*2.5,.05,0], [box(sign<0?-2:0,0,-.5,2,1,1,'joint')], [0,0,sign*.55]));
+    crab.push(part('body', `leg_${s}${i}`, [sign*5.6,1,-1.5+i*1.37], [box(sign<0?-3:0,-.5+i*.01,-.5,3,1,1,'leg')], [0,sign*(i-1.55)*.26,sign*.37]));
+    crab.push(part(`leg_${s}${i}`, `tip_${s}${i}`, [sign*2.5,.05,0], [box(sign<0?-2:0,0,-.49,2,1,1,'joint')], [0,0,sign*.55]));
   }
 }
 
 const deer = [
   part('root','body',[0,10,1],[box(-4,-4,-6,8,8,13,'fur','spots'), box(-3,3,-5,6,2,11,'cream'),
-    box(-3,-3,5,6,6,3,'velvet'), box(-2,-1,7,4,4,1,'cream')]),
+    box(-3,-3,5,6,6,3,'velvet'), box(-2,-1.01,7.01,4,4,1,'cream')]),
   part('body','tail',[0,-1,7.8],[box(-1.5,-1,0,3,2,3,'fur'), box(-1,-.5,2,2,1,2,'cream')],[-.39,0,0]),
-  part('body','neck',[0,-1,-4.7],[box(-2.5,-8,-2,5,10,5,'velvet'), box(-1.5,-6,-2.6,3,8,1,'cream')],[-.32,0,0]),
+  part('body','neck',[0,-1,-4.7],[box(-2.5,-8,-2,5,10,5,'velvet'), box(-1.5,-6.01,-2.6,3,8,1,'cream')],[-.32,0,0]),
   part('neck','head',[0,-7.2,-.85],[box(-3,-3,-4,6,5,5,'fur','deer_face'), box(-2,-.5,-7,4,3,4,'muzzle','deer_muzzle'),
     box(-1.5,-.65,-7.4,3,1,1,'nose')],[.23,0,0]),
 ];
@@ -46,18 +46,18 @@ for (const [s, sign] of sides) {
   deer.push(part('head',`ear_${s}`,[sign*2.7,-2,0],[box(sign<0?-4:0,-1,-.8,4,2,2,'fur'),
     box(sign<0?-3.5:.5,-.45,-.95,3,1,1,'ear')],[0,sign*-.21,sign*-.44]));
   deer.push(part('head',`antler_${s}`,[sign*2,-2.8,.3],[box(-.5,-5,-.5,1,5,1,'antler'),
-    box(-.5,-6.5,.3,1,3,1,'antlerTip')],[.38,0,sign*.31]));
+    box(sign<0?-.51:-.49,-6.5,.3,1,3,1,'antlerTip')],[.38,0,sign*.31]));
   deer.push(part(`antler_${s}`,`tine_${s}`,[0,-2.65,0],[box(-.5,-3,-.5,1,3,1,'antlerTip')],[-.85,0,sign*.22]));
   for (const [key,z] of [['fore',-4.1],['hind',5.3]]) {
     const leg = `${key}_${s}`;
     deer.push(part('body',leg,[sign*2.55,1,z],[box(-1.5,-1,-1.5,3,6,3,'fur')]));
-    deer.push(part(leg,`hoof_${leg}`,[0,4.35,0],[box(-1,0,-1,2,7,2,'velvet'),box(-1,6.3,-1.25,2,2,3,'hoof')]));
+    deer.push(part(leg,`hoof_${leg}`,[0,3.65,0],[box(-1,0,-1,2,7,2,'velvet'),box(-1,7,-1.25,2,2,3,'hoof')]));
   }
 }
 
 const hamster = [
   part('root','body',[0,21,0],[box(-4,-4,-3,8,6,8,'golden','hamster_body'),box(-3,1,-2,6,2,6,'biscuit'),
-    box(-3.5,-5,-2,7,2,6,'goldTop'),box(-1,0,4.5,2,2,2,'paws')]),
+    box(-3.51,-4.99,-2,7,2,6,'goldTop'),box(-1,.01,4.5,2,2,2,'paws')]),
   part('body','head',[0,-1.5,-2.7],[box(-3.5,-3.5,-3,7,5,4,'goldTop','hamster_face'),
     box(-1.5,.1,-4,3,2,2,'biscuit'),box(-.5,-.35,-4.4,1,1,1,'pink'),box(-.5,.8,-4.45,1,1,1,'nose')]),
 ];
@@ -123,13 +123,13 @@ const red_panda = [
 ];
 const dewback_shrew = [
   part('root','body',[0,20.5,0],[box(-3,-2,-3.5,6,4,7,'shrew'),box(-2.5,-3,-3,5,2,6,'moss','dew_dots')]),
-  part('body','head',[0,0,-3.2],[box(-2,-2,-2.5,4,4,3,'shrew','small_face'),
+  part('body','head',[0,.01,-3.2],[box(-2,-2,-2.5,4,4,3,'shrew','small_face'),
     box(-1.5,-.6,-4.4,3,2,2,'shrew'),box(-.5,.1,-5.1,1,1,1,'pink')]),
   part('body','tail',[0,.75,3.2],[box(-.5,-.5,0,1,1,6,'shrew')],[-.16,0,0]),
 ];
 const kilncrest_jerboa = [
   part('root','body',[0,16.5,0],[box(-2.5,-3,-2.5,5,6,5,'sand'),box(-2,-1.5,-3.2,4,4,1,'belly')]),
-  part('body','head',[0,-3.5,-1.5],[box(-2.5,-3.5,-3,5,5,4,'sand','small_face'),
+  part('body','head',[.01,-3.5,-1.5],[box(-2.5,-3.5,-3,5,5,4,'sand','small_face'),
     box(-1.5,-1,-4,3,2,1,'belly'),box(-.5,-.7,-4.7,1,1,1,'umber'),
     box(-1.5,-4.5,-2.2,3,2,3,'clay','embers'),box(-.5,-5.5,-1.6,1,1,2,'clay','embers')]),
   part('body','tail',[0,1.5,2],[box(-.5,-.5,0,1,1,9,'sand')],[.21,0,0]),
@@ -155,7 +155,7 @@ for (const [s, sign] of sides) {
   kilncrest_jerboa.push(part(`shin_${s}`,`foot_${s}`,[0,3,0],[box(-1,0,-2.65,2,1,3,'belly','jerboa_toes')]));
   frostclaw_badger.push(part('head',`ear_${s}`,[sign*2.7,-2.8,0],[box(-1,-1.2,-.55,2,2,2,'slate','badger_ear')]));
   frostclaw_badger.push(part('body',`fore_${s}`,[sign*3.35,1.6,-3.6],[box(-1.5,0,-1.8,3,4,3,'slate'),box(-2,2.9,-3.2,4,2,3,'ice','claws')]));
-  frostclaw_badger.push(part('body',`hind_${s}`,[sign*3.4,1.6,3.7],[box(-1.5,0,-1.8,3,4,3,'slate'),box(-1.5,2.9,-2.55,3,2,2,'ice')]));
+  frostclaw_badger.push(part('body',`hind_${s}`,[sign*3.4,1.6,3.7],[box(-1.5,-1.1,-1.8,3,4,3,'slate'),box(-1.5,2.9,-2.55,3,2,2,'ice')]));
 }
 export const models = { crab, deer, hamster, chameleon, snake, red_panda, dewback_shrew, kilncrest_jerboa, frostclaw_badger };
 

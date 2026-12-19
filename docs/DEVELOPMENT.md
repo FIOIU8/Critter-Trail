@@ -85,7 +85,7 @@ Start `runServer` and `runClient` with the same `-Pmc_target` in separate termin
 ## Adding a pet
 
 - Add the species to `PetSpecies` with a stable ID, hitbox, stats, and IDs for its treat, meal, and toy. `PetRegistry` handles registration; `TrailPet` handles taming, synchronization, persistence, and breeding.
-- Edit `tools/art-data.mjs` for the model parts, palette, and item art, then run `node tools/art.mjs`. Integrate the model and animations in the client code.
+- Edit `tools/art-data.mjs` for the model parts, palette, and item art, then run `node tools/art.mjs`. Integrate the model and animations in the client code. `art.mjs` checks every model at rest pose and aborts before writing assets if two same-facing faces are coplanar and overlap, since that geometry z-fights in game.
 - Update habitats and recipes in `tools/data.mjs`, run `node tools/data.mjs`, and add names to the language files in `assets/crittertrail/lang/`.
 - Do not rename or reuse published entity or item IDs. Changing IDs can break existing saves.
 
