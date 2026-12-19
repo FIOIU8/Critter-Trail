@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#crittertrail:deer_habitat",
+  "spawners": {
+    "type": "crittertrail:deer",
+    "weight": 6,
+    "count": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 2,
+      "max_inclusive": 3
+    }
+  }
+}

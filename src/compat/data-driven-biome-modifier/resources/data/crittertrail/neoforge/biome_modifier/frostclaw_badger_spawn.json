@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#crittertrail:frostclaw_badger_habitat",
+  "spawners": {
+    "type": "crittertrail:frostclaw_badger",
+    "weight": 6,
+    "count": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 1,
+      "max_inclusive": 2
+    }
+  }
+}

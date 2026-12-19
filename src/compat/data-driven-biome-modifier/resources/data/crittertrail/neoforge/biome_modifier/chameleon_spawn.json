@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#crittertrail:chameleon_habitat",
+  "spawners": {
+    "type": "crittertrail:chameleon",
+    "weight": 7,
+    "count": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 1,
+      "max_inclusive": 3
+    }
+  }
+}
