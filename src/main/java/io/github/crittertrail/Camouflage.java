@@ -2,7 +2,6 @@ package io.github.crittertrail;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
@@ -46,14 +45,14 @@ final class Camouflage {
         // Vanilla's grass and foliage texture lookup tables are only loaded by the client.
         // Use a small palette keyed by biome climate so dedicated servers choose the same colors.
         var climate = biome.getModifiedClimateSettings();
-        float warmth = Mth.clamp(climate.temperature(), 0F, 1F);
-        float moisture = Mth.clamp(climate.downfall(), 0F, 1F);
+        float warmth = Math.clamp(climate.temperature(), 0F, 1F);
+        float moisture = Math.clamp(climate.downfall(), 0F, 1F);
         int fertile = PetPlatform.lerpColor(warmth, 0xFF83B78A, 0xFF59B33A);
-        return PetPlatform.lerpColor(moisture, 0xFFC1B76A, fertile);
+        return PetPlatform.lerpColor(moisture, 0xFF9DB85C, fertile);
     }
 
     static int blend(float elapsedTicks, int from, int to) {
-        float t = Mth.clamp(elapsedTicks / FADE_TICKS, 0F, 1F);
+        float t = Math.clamp(elapsedTicks / FADE_TICKS, 0F, 1F);
         return PetPlatform.lerpColor(t * t * (3F - 2F * t), from, to);
     }
 }

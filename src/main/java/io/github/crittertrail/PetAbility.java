@@ -28,9 +28,9 @@ import org.jetbrains.annotations.Nullable;
 
 enum PetAbility {
     SCOUT(Items.COMPASS, 15, ParticleTypes.NOTE, SoundEvents.FOX_SNIFF),
-    TEND(Items.WHEAT_SEEDS, 30, ParticleTypes.HAPPY_VILLAGER, SoundEvents.CROP_PLANTED),
+    TEND(Items.WHEAT_SEEDS, 30, ParticleTypes.HAPPY_VILLAGER, PetCompat.plantedSound()),
     FIRE_BRICK(Items.CLAY_BALL, 60, ParticleTypes.SMOKE, SoundEvents.FURNACE_FIRE_CRACKLE),
-    PACK_SNOW(Items.BRUSH, 30, ParticleTypes.SNOWFLAKE, SoundEvents.SNOW_PLACE);
+    PACK_SNOW(Items.BRUSH, 30, ParticleTypes.SNOWFLAKE, PetCompat.snowPlaceSound());
 
     private static final String[] BEARINGS = {"n", "ne", "e", "se", "s", "sw", "w", "nw"};
     private static final int SCOUT_RANGE = 12;

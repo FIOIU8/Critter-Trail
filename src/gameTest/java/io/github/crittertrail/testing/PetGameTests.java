@@ -29,6 +29,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -195,12 +196,12 @@ final class PetGameTests {
             int grass = pet.camouflageTarget();
             assertTrue(test, grass != defaultColor && channel(grass, 8) > channel(grass, 16) && channel(grass, 8) > channel(grass, 0),
                     "Chameleon was not green on grass: " + Integer.toHexString(grass));
-            test.setBlock(support, Blocks.RED_WOOL);
+            test.setBlock(support, PetTestPlatform.wool(DyeColor.RED));
         });
         test.runAfterDelay(36, () -> {
             int red = pet.camouflageTarget();
             assertTrue(test, channel(red, 16) > channel(red, 0) + 70, "Chameleon was not red on red wool: " + Integer.toHexString(red));
-            test.setBlock(support, Blocks.BLUE_WOOL);
+            test.setBlock(support, PetTestPlatform.wool(DyeColor.BLUE));
         });
         test.runAfterDelay(54, () -> {
             int blue = pet.camouflageTarget();
@@ -290,9 +291,9 @@ final class PetGameTests {
         snake.removeFreeWill();
         victim.removeFreeWill();
         double initialSpeed = victim.getAttributeValue(Attributes.MOVEMENT_SPEED);
-        victim.setInvulnerable(true);
+        PetTestPlatform.setInvulnerable(victim, true);
         assertTrue(test, !snake.attackPetTarget(victim) && !victim.hasEffect(SnakeVenom.NEUROVENOM), "A rejected hit injected venom");
-        victim.setInvulnerable(false);
+        PetTestPlatform.setInvulnerable(victim, false);
         assertTrue(test, snake.attackPetTarget(victim) && victim.getHealth() < victim.getMaxHealth(), "Snake bite did not deal damage");
         assertTrue(test, victim.hasEffect(MobEffects.POISON) && victim.hasEffect(SnakeVenom.NEUROVENOM), "Bite did not apply both effects");
         assertTrue(test, victim.getAttributeValue(Attributes.MOVEMENT_SPEED) < initialSpeed * .5, "Neurovenom did not impede movement");
@@ -310,16 +311,15 @@ final class PetGameTests {
     }
 
     static void brewSnakeVenom(GameTestHelper test) {
-        var brewing = test.getLevel().potionBrewing();
         ItemStack ingredient = new ItemStack(PetRegistry.SNAKE_VENOM.get());
-        ItemStack potion = brewing.mix(ingredient, PotionContents.createItemStack(Items.POTION, Potions.AWKWARD));
+        ItemStack potion = PetTestPlatform.brew(test.getLevel(), ingredient, PotionContents.createItemStack(Items.POTION, Potions.AWKWARD));
         assertTrue(test, potion.is(Items.POTION) && potion.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(SnakeVenom.POTION),
                 "Awkward potion did not brew into neurovenom");
-        ItemStack extended = brewing.mix(new ItemStack(Items.REDSTONE), potion);
+        ItemStack extended = PetTestPlatform.brew(test.getLevel(), new ItemStack(Items.REDSTONE), potion);
         assertTrue(test, extended.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(SnakeVenom.LONG_POTION), "Redstone did not extend neurovenom");
-        ItemStack splash = brewing.mix(new ItemStack(Items.GUNPOWDER), extended);
+        ItemStack splash = PetTestPlatform.brew(test.getLevel(), new ItemStack(Items.GUNPOWDER), extended);
         assertTrue(test, splash.is(Items.SPLASH_POTION), "Neurovenom could not be converted into a splash potion");
-        ItemStack lingering = brewing.mix(new ItemStack(Items.DRAGON_BREATH), splash);
+        ItemStack lingering = PetTestPlatform.brew(test.getLevel(), new ItemStack(Items.DRAGON_BREATH), splash);
         assertTrue(test, lingering.is(Items.LINGERING_POTION)
                 && lingering.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(SnakeVenom.LONG_POTION), "Lingering potion lost its venom");
         assertTrue(test, PetTestPlatform.craftingRemainder(ingredient).is(Items.GLASS_BOTTLE), "Venom vial did not retain its empty bottle");
@@ -442,13 +442,13 @@ final class PetGameTests {
         use(searchEmpty, owner, compass);
         assertTrue(test, !searchEmpty.getLookControl().isLookingAtTarget() && PetTestStorage.save(searchEmpty).contains("AbilityReady"),
                 "Clear scout should succeed without looking at a target");
-        var nearer = test.spawn(EntityType.ZOMBIE, new BlockPos(5, 2, 3));
+        var nearer = test.spawn(PetTestPlatform.zombie(), new BlockPos(5, 2, 3));
         test.setBlock(new BlockPos(4, 2, 3), Blocks.STONE);
         test.setBlock(new BlockPos(4, 3, 3), Blocks.STONE);
-        test.spawn(EntityType.SKELETON, new BlockPos(7, 2, 3));
+        test.spawn(PetTestPlatform.skeleton(), new BlockPos(7, 2, 3));
         use(panda, owner, compass);
-        assertTrue(test, panda.getLookControl().isLookingAtTarget() && panda.getLookControl().getWantedX() == nearer.getX()
-                && panda.getLookControl().getWantedZ() == nearer.getZ(), "Scout missed the nearer hostile mob behind a wall");
+        assertTrue(test, panda.getLookControl().isLookingAtTarget() && PetTestPlatform.lookX(panda.getLookControl()) == nearer.getX()
+                && PetTestPlatform.lookZ(panda.getLookControl()) == nearer.getZ(), "Scout missed the nearer hostile mob behind a wall");
         assertTrue(test, compass.getCount() == 1 && nearer.getTarget() == null, "Scouting consumed the compass or provoked the target");
         nearer.discard();
         use(searchEmpty, owner, compass);
@@ -534,7 +534,7 @@ final class PetGameTests {
         var badger = spawn(test, PetSpecies.FROSTCLAW_BADGER, 4);
         var owner = test.makeMockPlayer(GameType.SURVIVAL);
         train(badger, owner);
-        assertTrue(test, badger.getType().is(EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS)
+        assertTrue(test, PetTestPlatform.isTagged(badger.getType(), EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS)
                 && PowderSnowBlock.canEntityWalkOnPowderSnow(badger) && !badger.canFreeze(), "Badger should walk on powder snow and not freeze");
         var brush = new ItemStack(Items.BRUSH);
         use(badger, owner, brush);
@@ -544,7 +544,7 @@ final class PetGameTests {
             test.setBlock(pos, Blocks.POWDER_SNOW);
         }
         test.setBlock(floor.north().above(), Blocks.STONE);
-        var occupied = test.spawn(EntityType.CHICKEN, floor.south());
+        var occupied = test.spawn(PetTestPlatform.chicken(), floor.south());
         var occupiedPos = test.absolutePos(floor.south());
         occupied.setPos(occupiedPos.getX() + .5, occupiedPos.getY() + .1, occupiedPos.getZ() + .5);
         Consumer<LivingDestroyBlockEvent> protect = event -> {
@@ -583,7 +583,7 @@ final class PetGameTests {
         for (Item ingredient : ingredients) grid.add(new ItemStack(ingredient));
         var input = CraftingInput.of(grid.size(), 1, grid);
         assertTrue(test, PetTestPlatform.recipe(level, id) instanceof ShapelessRecipe recipe && recipe.matches(input, level)
-                && ItemStack.matches(recipe.assemble(input, level.registryAccess()), result), "Invalid drop recipe: " + id);
+                && ItemStack.matches(PetTestPlatform.assemble(recipe, input, level), result), "Invalid drop recipe: " + id);
     }
 
     private static void assertCrabDrop(GameTestHelper test, ItemStack stack) {
@@ -608,7 +608,7 @@ final class PetGameTests {
         for (String suffix : new String[]{"", "_from_smoking", "_from_campfire_cooking"}) {
             var recipe = PetTestPlatform.recipe(level, id + suffix);
             assertTrue(test, recipe instanceof AbstractCookingRecipe cooking && cooking.matches(input, level)
-                    && ItemStack.matches(cooking.assemble(input, level.registryAccess()), new ItemStack(cooked)),
+                    && ItemStack.matches(PetTestPlatform.assemble(cooking, input, level), new ItemStack(cooked)),
                     "Cooking recipe did not turn raw meat into the correct food: " + id + suffix);
         }
     }
@@ -635,7 +635,7 @@ final class PetGameTests {
         var expected = new ItemStack(item);
         var recipe = PetTestPlatform.recipe(level, id);
         assertTrue(test, recipe instanceof ShapedRecipe shaped && shaped.matches(input, level)
-                && ItemStack.matches(shaped.assemble(input, level.registryAccess()), expected), "Invalid armor recipe: " + id);
+                && ItemStack.matches(PetTestPlatform.assemble(shaped, input, level), expected), "Invalid armor recipe: " + id);
         var player = test.makeMockPlayer(GameType.SURVIVAL);
         assertTrue(test, player.getEquipmentSlotForItem(expected) == slot && expected.getMaxDamage() == durability,
                 "Incorrect armor slot or durability: " + id);

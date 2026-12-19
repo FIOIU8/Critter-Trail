@@ -26,8 +26,8 @@ final class PetPoses {
         float play = Mth.sin(Mth.PI * stage);
         float bounce = Mth.sin(stage * Mth.TWO_PI * 2F) * play;
         float gait = sitting ? 0 : Math.min(amount, 1F);
-        yaw = Mth.clamp(yaw, -47F, 47F) * Mth.DEG_TO_RAD;
-        pitch = Mth.clamp(pitch, -25F, 25F) * Mth.DEG_TO_RAD;
+        yaw = Math.clamp(yaw, -47F, 47F) * Mth.DEG_TO_RAD;
+        pitch = Math.clamp(pitch, -25F, 25F) * Mth.DEG_TO_RAD;
         switch (species) {
             case CRAB -> crab(stride, gait, age, yaw, play, bounce, sitting);
             case DEER -> deer(stride, gait, age, yaw, pitch, play, bounce, sitting);
@@ -104,7 +104,7 @@ final class PetPoses {
         float y = JERBOA_ANKLE_Y - body.y - thigh.y - 1.55F * gait * lift * lift;
 
         // Solve for the ankle in model space; on stance it stays at ground height even as the body bobs.
-        float bend = 2F * (float)Math.acos(Mth.clamp((float)Math.hypot(y, z) / (2F * JERBOA_LEG_SEGMENT), 0, 1));
+        float bend = 2F * (float)Math.acos(Math.clamp((float)Math.hypot(y, z) / (2F * JERBOA_LEG_SEGMENT), 0, 1));
         var shin = thigh.getChild("shin_" + side);
         thigh.xRot = (float)Math.atan2(z, y) - bend * .5F;
         shin.xRot = bend;

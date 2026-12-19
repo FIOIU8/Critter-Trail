@@ -11,12 +11,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.Potions;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -39,7 +36,7 @@ public final class SnakeVenom {
         EFFECTS.register(bus);
         POTIONS.register(bus);
         SOUNDS.register(bus);
-        NeoForge.EVENT_BUS.addListener(SnakeVenom::registerBrewing);
+        PetCompat.registerBrewing();
         NeoForge.EVENT_BUS.addListener(SnakeVenom::affectBreathing);
     }
 
@@ -53,14 +50,9 @@ public final class SnakeVenom {
                 new MobEffectInstance(MobEffects.POISON, poisonSeconds * 20));
     }
 
-    private static void registerBrewing(RegisterBrewingRecipesEvent event) {
-        event.getBuilder().addMix(Potions.AWKWARD, PetRegistry.SNAKE_VENOM.get(), POTION);
-        event.getBuilder().addMix(POTION, Items.REDSTONE, LONG_POTION);
-    }
-
     private static void affectBreathing(LivingBreatheEvent event) {
         LivingEntity entity = event.getEntity();
-        if (entity.level().isClientSide() || !event.canBreathe() || !entity.getEyeInFluidType().isAir()
+        if (entity.level().isClientSide() || !event.canBreathe() || !PetCompat.eyeInAir(entity)
                 || entity instanceof Player player && player.getAbilities().invulnerable || !entity.hasEffect(NEUROVENOM)) return;
         // Show breath loss on dry land, but never suffocate a victim on land solely from this effect.
         int reserve = Math.max(1, entity.getMaxAirSupply() / 5);

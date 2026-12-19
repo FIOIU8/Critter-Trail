@@ -91,14 +91,14 @@ public final class TrailPet extends PetEntityBase {
 
     public int bondXp() { return entityData.get(BOND_XP); }
     public int bondLevel() { return Bond.level(bondXp()); }
-    public float playProgress(float partialTick) { return Mth.clamp((tickCount + partialTick - lastPlayTick) / 24F, 0F, 1F); }
+    public float playProgress(float partialTick) { return Math.clamp((tickCount + partialTick - lastPlayTick) / 24F, 0F, 1F); }
 
     public float snakeWarningProgress(float partialTick) {
-        return Mth.clamp((tickCount + partialTick - lastSnakeWarning) / SnakeDefenseGoal.WARNING_TICKS, 0F, 1F);
+        return Math.clamp((tickCount + partialTick - lastSnakeWarning) / SnakeDefenseGoal.WARNING_TICKS, 0F, 1F);
     }
 
     public float snakeStrikeProgress(float partialTick) {
-        return Mth.clamp((tickCount + partialTick - lastSnakeStrike) / SnakeDefenseGoal.STRIKE_TICKS, 0F, 1F);
+        return Math.clamp((tickCount + partialTick - lastSnakeStrike) / SnakeDefenseGoal.STRIKE_TICKS, 0F, 1F);
     }
 
     @Override
@@ -384,7 +384,7 @@ public final class TrailPet extends PetEntityBase {
 
     @Override
     void setBondXp(int xp) {
-        entityData.set(BOND_XP, Mth.clamp(xp, 0, Bond.MAX_XP));
+        entityData.set(BOND_XP, Math.clamp(xp, 0, Bond.MAX_XP));
         var health = getAttribute(Attributes.MAX_HEALTH);
         if (health != null) {
             health.removeModifier(PetCompat.BOND_HEALTH);
@@ -403,7 +403,7 @@ public final class TrailPet extends PetEntityBase {
     private static long secondsLeft(long ready, long now) { return (ready - now + 19) / 20; }
 
     static void tell(Player player, String key, Object... args) {
-        player.displayClientMessage(Component.translatable("pet.crittertrail." + key, args), true);
+        PetCompat.overlayMessage(player, Component.translatable("pet.crittertrail." + key, args));
     }
 
     private void particles(ParticleOptions options, int count) {
@@ -438,7 +438,7 @@ public final class TrailPet extends PetEntityBase {
         var ability = PetAbility.of(species);
         if (ability != null) abilityReady = Math.clamp(tag.longOrZero("AbilityReady"), 0, now + ability.cooldown);
         trustCandidate = isTame() ? null : tag.uuidOrNull("TrustCandidate");
-        trust = trustCandidate == null ? 0 : Mth.clamp(tag.intOr("Trust", 0), 0, Bond.TRUST_REQUIRED - 1);
+        trust = trustCandidate == null ? 0 : Math.clamp(tag.intOr("Trust", 0), 0, Bond.TRUST_REQUIRED - 1);
     }
 
     @Override

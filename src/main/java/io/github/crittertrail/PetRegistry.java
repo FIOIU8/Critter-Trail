@@ -24,14 +24,14 @@ public final class PetRegistry {
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CritterTrail.ID);
     private static final Map<PetSpecies, Entry> PETS = new EnumMap<>(PetSpecies.class);
 
-    public static final DeferredItem<Item> SNAKE_VENOM = ITEMS.registerSimpleItem("snake_venom",
-            new Item.Properties().stacksTo(16).craftRemainder(Items.GLASS_BOTTLE));
+    public static final DeferredItem<Item> SNAKE_VENOM = ITEMS.registerItem("snake_venom",
+            properties -> new Item(properties.stacksTo(16).craftRemainder(Items.GLASS_BOTTLE)));
     public static final DeferredItem<Item> RAW_CRAB = food("raw_crab", 2, 0.3F);
     public static final DeferredItem<Item> COOKED_CRAB = food("cooked_crab", 5, 0.6F);
-    public static final DeferredItem<Item> CRAB_SHELL = ITEMS.registerSimpleItem(CrabArmor.MATERIAL);
-    public static final DeferredItem<Item> FORAGED_SEEDS = ITEMS.registerSimpleItem("foraged_seeds");
-    public static final DeferredItem<Item> SANDBAND_SCALE = ITEMS.registerSimpleItem("sandband_scale");
-    public static final DeferredItem<Item> KILN_CREST_CHIP = ITEMS.registerSimpleItem("kiln_crest_chip");
+    public static final DeferredItem<Item> CRAB_SHELL = ITEMS.registerItem(CrabArmor.MATERIAL, properties -> new Item(properties));
+    public static final DeferredItem<Item> FORAGED_SEEDS = ITEMS.registerItem("foraged_seeds", properties -> new Item(properties));
+    public static final DeferredItem<Item> SANDBAND_SCALE = ITEMS.registerItem("sandband_scale", properties -> new Item(properties));
+    public static final DeferredItem<Item> KILN_CREST_CHIP = ITEMS.registerItem("kiln_crest_chip", properties -> new Item(properties));
     public static final DeferredItem<Item> CRAB_HELMET = armor(CrabArmor.HELMET);
     public static final DeferredItem<Item> CRAB_CHESTPLATE = armor(CrabArmor.CHESTPLATE);
     public static final DeferredItem<Item> CRAB_LEGGINGS = armor(CrabArmor.LEGGINGS);
@@ -43,10 +43,8 @@ public final class PetRegistry {
                     .<TrailPet>of((self, level) -> new TrailPet(self, level, species), MobCategory.CREATURE)
                     .sized(species.width, species.height).eyeHeight(species.eyeHeight).clientTrackingRange(8)));
             var treat = ITEMS.registerItem(species.treat, properties -> new CareItem(species, CareItem.Kind.TREAT, properties));
-            var meal = ITEMS.registerItem(species.meal, properties -> new CareItem(species, CareItem.Kind.MEAL, properties),
-                    new Item.Properties().stacksTo(16));
-            var toy = ITEMS.registerItem(species.toy, properties -> new CareItem(species, CareItem.Kind.TOY, properties),
-                    new Item.Properties().durability(48));
+            var meal = ITEMS.registerItem(species.meal, properties -> new CareItem(species, CareItem.Kind.MEAL, properties.stacksTo(16)));
+            var toy = ITEMS.registerItem(species.toy, properties -> new CareItem(species, CareItem.Kind.TOY, properties.durability(48)));
             var egg = ITEMS.registerItem(species.id + "_spawn_egg", properties -> PetSpawnEggs.create(
                     type, species.eggBase, species.eggSpots, properties));
             PETS.put(species, new Entry(type, treat, meal, toy, egg));
@@ -73,8 +71,8 @@ public final class PetRegistry {
     private PetRegistry() {}
 
     private static DeferredItem<Item> food(String id, int nutrition, float saturationModifier) {
-        return ITEMS.registerSimpleItem(id, new Item.Properties().food(new FoodProperties.Builder()
-                .nutrition(nutrition).saturationModifier(saturationModifier).build()));
+        return ITEMS.registerItem(id, properties -> new Item(properties.food(new FoodProperties.Builder()
+                .nutrition(nutrition).saturationModifier(saturationModifier).build())));
     }
 
     private static DeferredItem<Item> armor(CrabArmor piece) {

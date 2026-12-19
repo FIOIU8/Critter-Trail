@@ -2,7 +2,6 @@ package io.github.crittertrail.client;
 
 import io.github.crittertrail.CritterTrail;
 import io.github.crittertrail.PetCompat;
-import io.github.crittertrail.PetRegistry;
 import io.github.crittertrail.PetSpecies;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.neoforged.api.distmarker.Dist;
@@ -15,7 +14,7 @@ public final class PetClient {
     // Subscribe explicitly: older loaders do not infer the mod event bus.
     public PetClient(IEventBus modBus) {
         modBus.addListener(PetClient::layers);
-        modBus.addListener(PetClient::renderers);
+        PetRendererRegistration.register(modBus);
     }
 
     static ModelLayerLocation layer(PetSpecies species) { return new ModelLayerLocation(PetCompat.id(species.id), "main"); }
@@ -33,12 +32,6 @@ public final class PetClient {
                 case KILNCREST_JERBOA -> PetMeshes::kilncrest_jerboa;
                 case FROSTCLAW_BADGER -> PetMeshes::frostclaw_badger;
             });
-        }
-    }
-
-    private static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        for (PetSpecies species : PetSpecies.values()) {
-            event.registerEntityRenderer(PetRegistry.of(species).type().get(), context -> new PetRenderer(context, species));
         }
     }
 }
