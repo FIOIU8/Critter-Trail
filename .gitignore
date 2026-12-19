@@ -6,3 +6,4 @@ build/
 run/
 .mdk-reference/
 *.iml
+.workbuddy/
