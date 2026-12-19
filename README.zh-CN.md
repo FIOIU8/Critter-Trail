@@ -2,6 +2,17 @@
 
 [English](README.md)
 
+[![最新版本](https://img.shields.io/github/v/release/FIOIU8/Critter-Trail?style=flat-square&label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC)](https://github.com/FIOIU8/Critter-Trail/releases/latest)
+[![当前版本](https://img.shields.io/badge/%E5%BD%93%E5%89%8D%E7%89%88%E6%9C%AC-1.0.0-007ec6?style=flat-square)](https://github.com/FIOIU8/Critter-Trail/blob/main/gradle.properties)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.21.x_%7C_26.x-52a535?style=flat-square)](https://github.com/FIOIU8/Critter-Trail/blob/main/docs/DEVELOPMENT.md)
+[![代码许可](https://img.shields.io/github/license/FIOIU8/Critter-Trail?style=flat-square&label=%E4%BB%A3%E7%A0%81%E8%AE%B8%E5%8F%AF)](LICENSE)
+[![CI 构建](https://img.shields.io/github/actions/workflow/status/FIOIU8/Critter-Trail/compatibility.yml?branch=main&style=flat-square&label=CI%20%E6%9E%84%E5%BB%BA)](https://github.com/FIOIU8/Critter-Trail/actions/workflows/compatibility.yml)
+[![发布工作流](https://img.shields.io/github/actions/workflow/status/FIOIU8/Critter-Trail/release.yml?style=flat-square&label=%E5%8F%91%E5%B8%83%E5%B7%A5%E4%BD%9C%E6%B5%81)](https://github.com/FIOIU8/Critter-Trail/actions/workflows/release.yml)
+[![星标](https://img.shields.io/github/stars/FIOIU8/Critter-Trail?style=flat-square&label=%E6%98%9F%E6%A0%87&logo=github)](https://github.com/FIOIU8/Critter-Trail/stargazers)
+[![派生](https://img.shields.io/github/forks/FIOIU8/Critter-Trail?style=flat-square&label=%E6%B4%BE%E7%94%9F&logo=github)](https://github.com/FIOIU8/Critter-Trail/forks)
+[![议题](https://img.shields.io/github/issues/FIOIU8/Critter-Trail?style=flat-square&label=%E8%AE%AE%E9%A2%98&logo=github)](https://github.com/FIOIU8/Critter-Trail/issues)
+[![最近提交](https://img.shields.io/github/last-commit/FIOIU8/Critter-Trail?style=flat-square&label=%E6%9C%80%E8%BF%91%E6%8F%90%E4%BA%A4&logo=github)](https://github.com/FIOIU8/Critter-Trail/commits/main)
+
 作者：**FIOIU8**
 
 野趣伙伴是一个生存向宠物模组，从螃蟹、变色龙到小熊猫、霜爪獾，共有九种宠物。它们各有原创像素模型、贴图、步态、待命姿势和玩耍动作，不需要定期进食才能存活，也不要求安装额外前置模组。

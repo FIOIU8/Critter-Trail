@@ -2,6 +2,17 @@
 
 [简体中文](README.zh-CN.md)
 
+[![Latest release](https://img.shields.io/github/v/release/FIOIU8/Critter-Trail?style=flat-square&label=latest%20release)](https://github.com/FIOIU8/Critter-Trail/releases/latest)
+[![Mod version](https://img.shields.io/badge/mod%20version-1.0.0-007ec6?style=flat-square)](https://github.com/FIOIU8/Critter-Trail/blob/main/gradle.properties)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.21.x_%7C_26.x-52a535?style=flat-square)](https://github.com/FIOIU8/Critter-Trail/blob/main/docs/DEVELOPMENT.md)
+[![Code license](https://img.shields.io/github/license/FIOIU8/Critter-Trail?style=flat-square&label=code%20license)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/FIOIU8/Critter-Trail/compatibility.yml?branch=main&style=flat-square&label=CI)](https://github.com/FIOIU8/Critter-Trail/actions/workflows/compatibility.yml)
+[![Release workflow](https://img.shields.io/github/actions/workflow/status/FIOIU8/Critter-Trail/release.yml?style=flat-square&label=release%20workflow)](https://github.com/FIOIU8/Critter-Trail/actions/workflows/release.yml)
+[![Stars](https://img.shields.io/github/stars/FIOIU8/Critter-Trail?style=flat-square&label=stars&logo=github)](https://github.com/FIOIU8/Critter-Trail/stargazers)
+[![Forks](https://img.shields.io/github/forks/FIOIU8/Critter-Trail?style=flat-square&label=forks&logo=github)](https://github.com/FIOIU8/Critter-Trail/forks)
+[![Issues](https://img.shields.io/github/issues/FIOIU8/Critter-Trail?style=flat-square&label=issues&logo=github)](https://github.com/FIOIU8/Critter-Trail/issues)
+[![Last commit](https://img.shields.io/github/last-commit/FIOIU8/Critter-Trail?style=flat-square&label=last%20commit&logo=github)](https://github.com/FIOIU8/Critter-Trail/commits/main)
+
 By **FIOIU8**
 
 Critter Trail adds nine pets to Minecraft survival, from crabs and chameleons to red pandas and frostclaw badgers. Each has original pixel art, a custom model and animations, and its own food and toy. Pets do not need regular feeding to survive. No additional mods are required.
